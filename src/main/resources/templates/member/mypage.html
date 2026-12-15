@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>마이페이지 | 트래블비서</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <!-- 디자인은 D 담당: form action, input name, th:* 속성만 유지하면 마크업·CSS는 자유롭게 바꿔도 됩니다 -->
+    <style>
+        .mypage { max-width: 560px; margin: 32px auto; font-family: sans-serif; }
+        .mypage section { border: 1px solid #ddd; border-radius: 8px; padding: 16px 20px; margin-top: 20px; }
+        .mypage .card { display: flex; gap: 16px; align-items: center; }
+        .mypage .card img, #preview { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
+        .mypage label { display: block; margin-top: 12px; font-weight: bold; }
+        .mypage input[type=text], .mypage input[type=password] { width: 100%; padding: 8px; box-sizing: border-box; }
+        .mypage .row { display: flex; gap: 6px; } .mypage .row input { flex: 1; }
+        .mypage .error { color: #d33; font-size: 13px; } .mypage .ok { color: #2a7; font-size: 13px; }
+        .mypage button[type=submit] { margin-top: 16px; padding: 8px 16px; }
+        .mypage .danger { border-color: #f3c2c2; } .mypage .danger button[type=submit] { color: #d33; }
+    </style>
+</head>
+<body>
+<!-- 팀 공통 헤더 -->
+<div th:replace="~{layout/header :: header}"></div>
+
+<main class="mypage">
+    <h1>마이페이지</h1>
+
+    <p class="ok" th:if="${profileUpdated}">프로필이 수정되었습니다.</p>
+    <p class="ok" th:if="${passwordChanged}">비밀번호가 변경되었습니다.</p>
+
+    <!-- 내 정보 -->
+    <section class="card">
+        <img th:src="${profile.profileImage}" alt="프로필 사진">
+        <div>
+            <strong th:text="${profile.nickname}">닉네임</strong>
+            <span th:if="${profile.role == 'ADMIN'}">(관리자)</span><br>
+            <span th:text="${profile.email}">email</span><br>
+            <small>가입일 <span th:text="${#temporals.format(profile.createdAt, 'yyyy.MM.dd')}"></span></small>
+        </div>
+    </section>
+
+    <!-- 프로필 수정 -->
+    <section>
+        <h2>프로필 수정</h2>
+        <form th:action="@{/mypage/profile}" th:object="${profileForm}" method="post" enctype="multipart/form-data">
+            <p class="error" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></p>
+
+            <label for="nickname">닉네임</label>
+            <div class="row">
+                <input type="text" id="nickname" th:field="*{nickname}" required>
+                <button type="button" id="checkNicknameBtn">중복확인</button>
+            </div>
+            <p id="nicknameMsg" class="error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}"></p>
+            <p id="nicknameMsg" th:unless="${#fields.hasErrors('nickname')}"></p>
+
+            <label for="profileImage">프로필 사진</label>
+            <img id="preview" th:src="${profile.profileImage}" alt="미리보기">
+            <input type="file" id="profileImage" name="profileImage" accept="image/jpeg,image/png,image/gif,image/webp">
+            <p class="error" th:if="${#fields.hasErrors('profileImage')}" th:errors="*{profileImage}"></p>
+            <label th:if="${profile.hasCustomImage}" style="font-weight: normal">
+                <input type="checkbox" name="removeImage" value="true"> 사진 삭제하고 기본 이미지 사용
+            </label>
+
+            <button type="submit">저장</button>
+        </form>
+    </section>
+
+    <!-- 비밀번호 변경 -->
+    <section>
+        <h2>비밀번호 변경</h2>
+        <form th:action="@{/mypage/password}" th:object="${passwordForm}" method="post">
+            <label for="currentPassword">현재 비밀번호</label>
+            <input type="password" id="currentPassword" th:field="*{currentPassword}" required>
+            <p class="error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></p>
+
+            <label for="newPassword">새 비밀번호</label>
+            <input type="password" id="newPassword" th:field="*{newPassword}" placeholder="영문+숫자 8~20자" required>
+            <p class="error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></p>
+
+            <label for="newPasswordConfirm">새 비밀번호 확인</label>
+            <input type="password" id="newPasswordConfirm" th:field="*{newPasswordConfirm}" required>
+            <p class="error" th:if="${#fields.hasErrors('newPasswordConfirm')}" th:errors="*{newPasswordConfirm}"></p>
+
+            <button type="submit">비밀번호 변경</button>
+        </form>
+    </section>
+
+    <!-- 회원 탈퇴 (관리자는 숨김) -->
+    <section class="danger" th:if="${profile.role != 'ADMIN'}">
+        <h2>회원 탈퇴</h2>
+        <form th:action="@{/mypage/withdraw}" th:object="${withdrawForm}" method="post"
+              onsubmit="return confirm('정말 탈퇴하시겠어요? 되돌릴 수 없습니다.');">
+            <p class="error" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></p>
+            <p>탈퇴하면 회원 정보와 프로필 사진이 삭제되며 되돌릴 수 없습니다.</p>
+
+            <label for="withdrawPassword">비밀번호 확인</label>
+            <input type="password" id="withdrawPassword" th:field="*{password}" required>
+            <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+
+            <label style="font-weight: normal">
+                <input type="checkbox" th:field="*{agree}"> 위 내용을 확인했습니다.
+            </label>
+            <p class="error" th:if="${#fields.hasErrors('agree')}" th:errors="*{agree}"></p>
+
+            <button type="submit">탈퇴하기</button>
+        </form>
+    </section>
+</main>
+
+<script th:inline="javascript">
+    const originalImage = /*[[${profile.profileImage}]]*/ '/images/default-profile.png';
+    document.getElementById('checkNicknameBtn').addEventListener('click', async () => {
+        const v = document.getElementById('nickname').value;
+        const msg = document.getElementById('nicknameMsg');
+        const body = await (await fetch('/api/members/check-nickname?nickname=' + encodeURIComponent(v))).json();
+        msg.textContent = body.data ? body.data.message : body.message;
+        msg.className = body.data && body.data.available ? 'ok' : 'error';
+    });
+    document.getElementById('profileImage').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        document.getElementById('preview').src = file ? URL.createObjectURL(file) : originalImage;
+    });
+</script>
+</body>
+</html>

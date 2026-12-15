@@ -54,6 +54,20 @@ public class User {
         this.enabled = true;
     }
 
+    public void updateNickname(String nickname) {
+        this.nickname = nickname;
+    }
+
+    /** null 을 넣으면 기본 이미지로 돌아갑니다. */
+    public void updateProfileImage(String profileImage) {
+        this.profileImage = profileImage;
+    }
+
+    /** 반드시 암호화된 비밀번호를 넣어야 합니다. */
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
+    }
+
     /** 화면에 보여줄 프로필 사진 주소 (미등록 시 기본 이미지) */
     public String getProfileImageOrDefault() {
         return profileImage == null ? ProfileImageStore.DEFAULT_IMAGE : profileImage;

@@ -1,7 +1,10 @@
 package com.tripready.domain.member.service;
 
 import com.tripready.domain.member.dto.DuplicateCheckResponse;
+import com.tripready.domain.member.dto.PasswordChangeRequest;
+import com.tripready.domain.member.dto.ProfileUpdateRequest;
 import com.tripready.domain.member.dto.SignupRequest;
+import com.tripready.domain.member.dto.WithdrawRequest;
 import com.tripready.domain.member.entity.Role;
 import com.tripready.domain.member.entity.User;
 import com.tripready.domain.member.repository.UserRepository;
@@ -13,6 +16,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.util.Locale;
 
@@ -64,10 +69,104 @@ public class MemberService {
     }
 
     @Transactional(readOnly = true)
+    public User getUser(Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException(ErrorCode.USER_NOT_FOUND));
+    }
+
+    /** 닉네임·프로필 사진 수정. 바뀐 회원 정보를 돌려줍니다. */
+    @Transactional
+    public User updateProfile(Long userId, ProfileUpdateRequest request) {
+        User user = getUser(userId);
+        String nickname = request.getNickname().trim();
+
+        if (!nickname.equals(user.getNickname()) && userRepository.existsByNickname(nickname)) {
+            throw new CustomException(ErrorCode.DUPLICATE_NICKNAME);
+        }
+
+        String oldImage = user.getProfileImage();
+        String newImage = profileImageStore.save(request.getProfileImage());   // 안 올렸으면 null
+
+        user.updateNickname(nickname);
+        boolean imageChanged = false;
+        if (newImage != null) {
+            user.updateProfileImage(newImage);
+            imageChanged = true;
+        } else if (request.isRemoveImage()) {
+            user.updateProfileImage(null);
+            imageChanged = true;
+        }
+
+        try {
+            userRepository.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            profileImageStore.delete(newImage);
+            throw new CustomException(ErrorCode.DUPLICATE_NICKNAME);
+        } catch (RuntimeException e) {
+            profileImageStore.delete(newImage);
+            throw e;
+        }
+
+        // 이전 사진 파일은 DB 반영이 확정된 뒤에 지웁니다.
+        if (imageChanged && oldImage != null) {
+            deleteAfterCommit(oldImage);
+        }
+        return user;
+    }
+
+    /** 비밀번호 변경. 바뀐 회원 정보를 돌려줍니다. */
+    @Transactional
+    public User changePassword(Long userId, PasswordChangeRequest request) {
+        User user = getUser(userId);
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new CustomException(ErrorCode.WRONG_CURRENT_PASSWORD);
+        }
+        if (!request.getNewPassword().equals(request.getNewPasswordConfirm())) {
+            throw new CustomException(ErrorCode.PASSWORD_MISMATCH);
+        }
+        if (passwordEncoder.matches(request.getNewPassword(), user.getPassword())) {
+            throw new CustomException(ErrorCode.SAME_PASSWORD);
+        }
+        user.changePassword(passwordEncoder.encode(request.getNewPassword()));
+        return user;
+    }
+
+    /**
+     * 회원 탈퇴: 비밀번호 확인 후 회원 정보와 프로필 사진을 지웁니다.
+     * ※ 나중에 북마크·공지사항처럼 users 를 참조하는 테이블이 생기면,
+     *    그 데이터를 먼저 지우거나 FK 에 ON DELETE CASCADE 를 걸어야 탈퇴가 됩니다.
+     */
+    @Transactional
+    public void withdraw(Long userId, WithdrawRequest request) {
+        User user = getUser(userId);
+        if (user.getRole() == Role.ADMIN) {
+            throw new CustomException(ErrorCode.ADMIN_CANNOT_WITHDRAW);
+        }
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new CustomException(ErrorCode.WRONG_CURRENT_PASSWORD);
+        }
+        String image = user.getProfileImage();
+        userRepository.delete(user);
+        userRepository.flush();
+        if (image != null) {
+            deleteAfterCommit(image);
+        }
+    }
+
+    @Transactional(readOnly = true)
     public DuplicateCheckResponse checkNickname(String nickname) {
+        return checkNickname(nickname, null);
+    }
+
+    /** currentNickname: 로그인한 사람의 지금 닉네임 (마이페이지에서 자기 닉네임은 '사용 가능'으로 처리) */
+    @Transactional(readOnly = true)
+    public DuplicateCheckResponse checkNickname(String nickname, String currentNickname) {
         String value = nickname == null ? "" : nickname.trim();
         if (!value.matches(SignupRequest.NICKNAME_REGEX)) {
-            return new DuplicateCheckResponse(false, "닉네임은 한글·영문·숫자·밑줄(_)로 2~12자 입력해 주세요.");
+            return new DuplicateCheckResponse(false, SignupRequest.NICKNAME_MESSAGE);
+        }
+        if (value.equals(currentNickname)) {
+            return new DuplicateCheckResponse(true, "현재 사용 중인 닉네임입니다.");
         }
         if (userRepository.existsByNickname(value)) {
             return new DuplicateCheckResponse(false, ErrorCode.DUPLICATE_NICKNAME.getMessage());
@@ -85,6 +184,19 @@ public class MemberService {
             return new DuplicateCheckResponse(false, ErrorCode.DUPLICATE_EMAIL.getMessage());
         }
         return new DuplicateCheckResponse(true, "사용 가능한 이메일입니다.");
+    }
+
+    private void deleteAfterCommit(String imageUrl) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    profileImageStore.delete(imageUrl);
+                }
+            });
+        } else {
+            profileImageStore.delete(imageUrl);
+        }
     }
 
     private String normalizeEmail(String email) {
