@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>회원가입 | 트립레디</title>
+    <!-- 디자인은 D 담당: 아래 name 속성과 th:* 속성만 유지하면 마크업·CSS는 자유롭게 바꿔도 됩니다 -->
+    <style>
+        body { font-family: sans-serif; max-width: 420px; margin: 40px auto; }
+        label { display: block; margin-top: 14px; font-weight: bold; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        .row { display: flex; gap: 6px; } .row input { flex: 1; } .row button { white-space: nowrap; }
+        .error { color: #d33; font-size: 13px; } .ok { color: #2a7; font-size: 13px; }
+        #preview { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; display: block; margin: 8px 0; }
+        button[type=submit] { margin-top: 20px; width: 100%; padding: 10px; }
+    </style>
+</head>
+<body>
+<h1>회원가입</h1>
+
+<form th:action="@{/signup}" th:object="${signupRequest}" method="post" enctype="multipart/form-data">
+    <p class="error" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></p>
+
+    <label for="email">이메일</label>
+    <div class="row">
+        <input type="email" id="email" th:field="*{email}" required>
+        <button type="button" id="checkEmailBtn">중복확인</button>
+    </div>
+    <p id="emailMsg" class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+    <p id="emailMsg" th:unless="${#fields.hasErrors('email')}"></p>
+
+    <label for="password">비밀번호</label>
+    <input type="password" id="password" th:field="*{password}" placeholder="영문+숫자 8~20자" required>
+    <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+
+    <label for="passwordConfirm">비밀번호 확인</label>
+    <input type="password" id="passwordConfirm" th:field="*{passwordConfirm}" required>
+    <p class="error" th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}"></p>
+
+    <label for="nickname">닉네임</label>
+    <div class="row">
+        <input type="text" id="nickname" th:field="*{nickname}" placeholder="한글·영문·숫자 2~12자" required>
+        <button type="button" id="checkNicknameBtn">중복확인</button>
+    </div>
+    <p id="nicknameMsg" class="error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}"></p>
+    <p id="nicknameMsg" th:unless="${#fields.hasErrors('nickname')}"></p>
+
+    <label for="profileImage">프로필 사진 (선택)</label>
+    <img id="preview" th:src="@{/images/default-profile.png}" alt="프로필 미리보기">
+    <input type="file" id="profileImage" name="profileImage" accept="image/jpeg,image/png,image/gif,image/webp">
+    <p class="error" th:if="${#fields.hasErrors('profileImage')}" th:errors="*{profileImage}"></p>
+
+    <button type="submit">가입하기</button>
+</form>
+<p>이미 회원이신가요? <a th:href="@{/login}">로그인</a></p>
+
+<script>
+    // 중복확인: GET /api/members/check-xxx → {"success":true,"data":{"available":true,"message":"..."}}
+    async function check(url, msgEl) {
+        const res = await fetch(url);
+        const body = await res.json();
+        const result = body.data;
+        msgEl.textContent = result ? result.message : body.message;
+        msgEl.className = result && result.available ? 'ok' : 'error';
+    }
+    document.getElementById('checkNicknameBtn').addEventListener('click', () => {
+        const v = document.getElementById('nickname').value;
+        check('/api/members/check-nickname?nickname=' + encodeURIComponent(v), document.getElementById('nicknameMsg'));
+    });
+    document.getElementById('checkEmailBtn').addEventListener('click', () => {
+        const v = document.getElementById('email').value;
+        check('/api/members/check-email?email=' + encodeURIComponent(v), document.getElementById('emailMsg'));
+    });
+    // 프로필 사진 미리보기
+    document.getElementById('profileImage').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        const preview = document.getElementById('preview');
+        preview.src = file ? URL.createObjectURL(file) : '/images/default-profile.png';
+    });
+</script>
+</body>
+</html>
