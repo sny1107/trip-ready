@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>트래블비서 - AI 여행 비서</title>
+    <link rel="stylesheet" as="style" crossorigin
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <!-- Thymeleaf 실행 시 th:href 적용, 정적 파일로 직접 열어도 href 상대경로로 스타일 적용 -->
+    <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
+    <link rel="stylesheet" th:href="@{/css/main.css}" href="../../static/css/main.css">
+</head>
+<body>
+
+<!-- 공통 헤더 (Thymeleaf 실행 시 layout/header :: header 프래그먼트로 자동 교체됨) -->
+<header th:replace="~{layout/header :: header}" class="site-header">
+    <div class="header-inner">
+        <a href="/" class="header-brand">
+            <span class="brand-logo-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 2L11 13"/>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+                </svg>
+            </span>
+            <span class="brand-title">트래블비서</span>
+            <span class="brand-badge">AI 여행 비서</span>
+        </a>
+        <nav class="header-nav" aria-label="주요 메뉴">
+            <a href="/notice" class="nav-link">공지사항</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <a href="/member/mypage" class="nav-link">마이페이지</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <a href="/admin" class="nav-link">관리자 페이지</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <!-- [DUMMY DATA - 추후 로그인 세션 연동 시 교체] -->
+            <a href="/member/logout" class="nav-link nav-link--user">로그아웃 (여행가님)</a>
+        </nav>
+    </div>
+</header>
+
+<main class="main-wrapper">
+
+    <!-- 1. 여행 조건 검색 바 -->
+    <section class="search-bar-card" aria-label="여행 정보 조회">
+        <form id="travelSearchForm" class="search-form">
+            <div class="form-field">
+                <label for="departureInput" class="form-label">출발지</label>
+                <input id="departureInput" type="text" class="form-control" value="대한민국 (고정)" readonly>
+            </div>
+
+            <div class="form-field">
+                <label for="countrySelect" class="form-label">방문 국가</label>
+                <!-- [DUMMY DATA - 옵션 목록은 travel.js 더미 데이터에서 동적 제어됨] -->
+                <select id="countrySelect" class="form-control">
+                    <option value="illit" selected>아일릿 국 ✨</option>
+                    <option value="japan">일본 🇯🇵</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="citySelect" class="form-label">방문 도시</label>
+                <!-- [DUMMY DATA - 옵션 목록은 travel.js 더미 데이터에서 동적 제어됨] -->
+                <select id="citySelect" class="form-control">
+                    <option value="magnetic" selected>마그네틱 시티</option>
+                    <option value="cherish">체리쉬 타운</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="stayDaysInput" class="form-label">체류 기간</label>
+                <label class="form-control stay-input-box" for="stayDaysInput">
+                    <input id="stayDaysInput" type="number" class="stay-number-input" value="4" min="1" max="90">
+                    <span class="stay-unit">일</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/>
+                    <path d="M21 21l-4.35-4.35"/>
+                </svg>
+                여행 정보 조회
+            </button>
+        </form>
+    </section>
+
+    <!-- 2. 선택 여행지 요약 배너 -->
+    <!-- [DUMMY DATA - 아래 초기 텍스트는 백엔드/Thymeleaf 연동 시 실제 모델 값으로 교체] -->
+    <section class="summary-card" aria-label="여행지 요약">
+        <div class="summary-title-row">
+            <h1 id="summaryTitle" class="summary-title">아일릿 국 마그네틱 시티</h1>
+            <span id="summaryFlag" class="summary-flag" aria-hidden="true">✨</span>
+        </div>
+        <p id="summarySubtitle" class="summary-subtitle">4일 일정 · 대한민국 일반여권 기준 (한국 출발)</p>
+        <div id="summaryBadges" class="summary-badges">
+            <span class="status-badge status-badge--green">✓ 무비자 가능 (최대 90일)</span>
+            <span class="status-badge status-badge--green">✓ 외교부 여행경보: 안전 (경보 없음)</span>
+            <span class="status-badge status-badge--amber">⚠ 여권 유효기간 6개월 이상 필수</span>
+        </div>
+    </section>
+
+    <!-- 3. 항목별 여행 정보 (핵심 안내) -->
+    <!-- [DUMMY DATA - 아래 6개 카드의 초기 데이터는 travel.js 더미 데이터 및 추후 백엔드 데이터로 대체] -->
+    <section aria-label="항목별 여행 정보">
+        <h2 class="section-heading">항목별 여행 정보 (핵심 안내)</h2>
+        <div class="info-grid">
+
+            <!-- 비자 여부 및 종류 -->
+            <article class="info-card">
+                <div class="info-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="3" width="16" height="18" rx="2"/>
+                        <circle cx="12" cy="10" r="2.5"/>
+                        <path d="M8.5 16.5c.8-1.4 2-2 3.5-2s2.7.6 3.5 2"/>
+                    </svg>
+                </div>
+                <div class="info-body">
+                    <h3 class="info-card-title">비자 여부 및 종류</h3>
+                    <div id="infoVisa">
+                        <p class="info-line"><strong>무비자 입국 가능 (최대 90일)</strong></p>
+                        <p class="info-line">4일 일정은 비자 불필요 · 관광 및 단기 체류 목적 무비자 90일 허용 (취업/영리 활동 불가)</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 필수 입국 서류 및 체크 -->
+            <article class="info-card">
+                <div class="info-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <path d="M9 15l2 2 4-4"/>
+                    </svg>
+                </div>
+                <div class="info-body">
+                    <h3 class="info-card-title">필수 입국 서류 및 체크</h3>
+                    <div id="infoDocuments">
+                        <p class="info-line"><strong>Visit ILLIT Web (아일릿 입국포털) 사전 등록 권장 (검역·입국심사·세관)</strong></p>
+                        <p class="info-line">여권 유효기간 6개월 이상 권장 · 왕복 또는 제3국행 항공권 소지 필수</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 환율 및 통화 정보 -->
+            <article class="info-card">
+                <div class="info-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v10"/>
+                        <path d="M15 9.5a2.5 2.5 0 0 0-2.5-2h-1a2.5 2.5 0 0 0 0 5h1a2.5 2.5 0 0 1 0 5h-1a2.5 2.5 0 0 1-2.5-2"/>
+                    </svg>
+                </div>
+                <div class="info-body">
+                    <h3 class="info-card-title">환율 및 통화 정보</h3>
+                    <div id="infoExchange">
+                        <p class="info-line"><strong>아일릿 글릿 (GLT, ✦)</strong></p>
+                        <p class="info-line">100 GLT = 약 950원 (최근 90일 평균 수준 · 안정세 유지)</p>
+                        <p class="info-line">[간이 계산기] 1,000 GLT ≈ 약 9,500원 · 트래블로그, 트래블월렛 등 현지 카드 결제 활발</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 이용 가능 국제공항 및 비행시간 -->
+            <article class="info-card">
+                <div class="info-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+                    </svg>
+                </div>
+                <div class="info-body">
+                    <h3 class="info-card-title">이용 가능 국제공항 및 비행시간</h3>
+                    <div id="infoAirport">
+                        <p class="info-line"><strong>도착 공항: 원희 국제공항 (WHI)</strong></p>
+                        <p class="info-line">인천 (ICN) 직항 · 약 1시간 50분 | 김해 (PUS) 직항 · 약 1시간 30분</p>
+                        <p class="info-line">청주 (CJJ) 직항 · 약 1시간 40분 | 대구 (TAE) 직항 · 약 1시간 35분</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 외교부 여행경보 단계 -->
+            <article class="info-card">
+                <div class="info-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="M9 12l2 2 4-4"/>
+                    </svg>
+                </div>
+                <div class="info-body">
+                    <h3 class="info-card-title">외교부 여행경보 단계</h3>
+                    <div id="infoSafety">
+                        <p class="info-line"><strong>경보 없음 (전 지역 안전)</strong></p>
+                        <p class="info-line">주아일릿 대한민국 대사관: +88-1-6213-1401</p>
+                        <p class="info-line">외교부 영사콜센터: +82-2-3210-0404</p>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 현지 기본 정보 -->
+            <article class="info-card">
+                <div class="info-icon-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <path d="M12 3a14 14 0 0 1 3.6 9 14 14 0 0 1-3.6 9 14 14 0 0 1-3.6-9A14 14 0 0 1 12 3z"/>
+                    </svg>
+                </div>
+                <div class="info-body">
+                    <h3 class="info-card-title">현지 기본 정보</h3>
+                    <div id="infoBasic">
+                        <p class="info-line"><strong>공용어: 아일릿어, 영어 (주요 관광지 한국어 표기 양호)</strong></p>
+                        <p class="info-line">시차: 한국과 시차 없음 (GMT+9)</p>
+                        <p class="info-line">전압: 220V, 60Hz (한국 전자기기 그대로 사용 가능)</p>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- 4. 현지 통신 및 인터넷 안내 -->
+    <section class="telecom-card" aria-label="현지 통신 및 인터넷 안내">
+        <div class="telecom-header">
+            <div class="telecom-title-group">
+                <span class="telecom-title-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                        <line x1="12" y1="20" x2="12.01" y2="20"/>
+                    </svg>
+                </span>
+                <h2 class="telecom-title">현지 통신 및 인터넷 안내 (로밍 · eSIM · 유심)</h2>
+                <span id="telecomRecommendPill" class="telecom-recommend-pill">📱 4일 일정 추천: eSIM (예상 약 5,500원~)</span>
+            </div>
+
+            <div class="telecom-filter-tabs" role="tablist" aria-label="통신 추천 필터">
+                <button type="button" class="filter-tab is-active" data-filter="solo">혼자/2인</button>
+                <button type="button" class="filter-tab" data-filter="group">3인 이상</button>
+                <button type="button" class="filter-tab" data-filter="sms">한국 문자 수신 필수</button>
+            </div>
+        </div>
+
+        <div class="telecom-grid">
+            <!-- eSIM -->
+            <article class="telecom-option is-recommended" data-telecom="esim">
+                <div class="telecom-option-top">
+                    <h3 class="telecom-option-name">
+                        <span class="telecom-option-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="6" y="2" width="12" height="20" rx="2"/>
+                                <line x1="12" y1="18" x2="12.01" y2="18"/>
+                            </svg>
+                        </span>
+                        eSIM (추천)
+                    </h3>
+                    <span class="telecom-option-badge">추천</span>
+                </div>
+                <p id="telecomEsimSummary" class="telecom-option-summary">QR 개통 · 유심 교체 불필요 · 예상 약 5,500원~</p>
+                <p class="telecom-option-desc">실물 유심 교체 없이 QR 스캔으로 즉시 사용 · 한국 번호 문자 수신 유지 가능 · 간편하고 저렴</p>
+            </article>
+
+            <!-- 통신사 로밍 -->
+            <article class="telecom-option" data-telecom="roaming">
+                <div class="telecom-option-top">
+                    <h3 class="telecom-option-name">
+                        <span class="telecom-option-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/>
+                                <path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/>
+                                <circle cx="12" cy="12" r="2"/>
+                                <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/>
+                                <path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/>
+                            </svg>
+                        </span>
+                        통신사 로밍
+                    </h3>
+                    <span class="telecom-option-badge">추천</span>
+                </div>
+                <p class="telecom-option-summary">SKT · KT · LGU+ · 한국 번호 통화/인증 필수 시 추천</p>
+                <p class="telecom-option-desc">기존 번호 그대로 전화·문자 수신 가능 · 하루 3~5천원대 또는 기간별 로밍 패스</p>
+            </article>
+
+            <!-- 현지 유심 -->
+            <article class="telecom-option" data-telecom="usim">
+                <div class="telecom-option-top">
+                    <h3 class="telecom-option-name">
+                        <span class="telecom-option-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                <rect x="7" y="9" width="4" height="6" rx="0.5"/>
+                                <line x1="14" y1="10" x2="17" y2="10"/>
+                                <line x1="14" y1="14" x2="17" y2="14"/>
+                            </svg>
+                        </span>
+                        현지 유심 (USIM)
+                    </h3>
+                    <span class="telecom-option-badge">추천</span>
+                </div>
+                <p class="telecom-option-summary">eSIM 미지원 기기 · 공항 수령 간편</p>
+                <p id="telecomUsimDesc" class="telecom-option-desc">현지 통신사 망 직접 접속 · 원희 국제공항 또는 국내 사전 수령 가능 · 한국 번호 수신 불가</p>
+            </article>
+
+            <!-- 포켓 와이파이 -->
+            <article class="telecom-option" data-telecom="wifi">
+                <div class="telecom-option-top">
+                    <h3 class="telecom-option-name">
+                        <span class="telecom-option-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="13" width="16" height="7" rx="2"/>
+                                <path d="M8.5 9.5a5 5 0 0 1 7 0"/>
+                                <path d="M6 6.5a8.5 8.5 0 0 1 12 0"/>
+                                <line x1="8" y1="16.5" x2="8.01" y2="16.5"/>
+                                <line x1="12" y1="16.5" x2="12.01" y2="16.5"/>
+                            </svg>
+                        </span>
+                        포켓 와이파이
+                    </h3>
+                    <span class="telecom-option-badge">추천</span>
+                </div>
+                <p class="telecom-option-summary">3인 이상 동행 · 다기기 동시 접속 시 유리</p>
+                <p class="telecom-option-desc">단말기 1대로 여러 명 동시 사용 · 매일 충전 및 휴대 필요 · 공항 대여 및 반납</p>
+            </article>
+        </div>
+
+        <div class="telecom-tip-bar">
+            <p id="telecomTip" class="telecom-tip-text">
+                💡 <strong>통신 팁:</strong> 원희 국제공항 및 주요 역 무료 Wi-Fi 제공 · 마그네틱 패스 카드 Apple Pay 등록 가능
+            </p>
+            <div class="carrier-links">
+                <a href="#skt-roaming" class="carrier-chip" onclick="return false;">SKT 로밍</a>
+                <a href="#kt-roaming" class="carrier-chip" onclick="return false;">KT 로밍</a>
+                <a href="#lgu-roaming" class="carrier-chip" onclick="return false;">LGU+ 로밍</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. AI 브리핑 · 외교부 안전 정보 기반 유의사항 -->
+    <!-- [DUMMY DATA - 추후 AI 브리핑 API 연동 시 동적 렌더링으로 교체] -->
+    <section class="briefing-card" aria-label="여행 유의사항 AI 브리핑">
+        <h2 id="briefingTitle" class="briefing-title">💡 마그네틱 시티 여행 시 꼭 확인해야 할 유의사항 (AI 브리핑 · 외교부 안전 정보 기반)</h2>
+        <div id="briefingTags" class="briefing-tags">
+            <span class="briefing-tag">#교통·패스</span>
+            <span class="briefing-tag">#공항이동</span>
+            <span class="briefing-tag">#안전·긴급</span>
+            <span class="briefing-tag">#결제·환전</span>
+        </div>
+        <ol id="briefingList" class="briefing-list">
+            <li class="briefing-item">1. 🚄 <strong>마그네틱 주유패스 및 교통패스 사전 구매 권장:</strong> 현장 매표소 대기 시간 단축, 공항철도 및 시내 노선 환승 구분 주의</li>
+            <li class="briefing-item">2. 🚌 <strong>원희 국제공항 리무진 및 공항철도 막차 시간 확인:</strong> 심야 도착 시 택시 할증 구간 확인 및 사전 픽업 예약 권장</li>
+            <li class="briefing-item">3. ⚠️ <strong>기상 및 긴급 상황 시 대피 요령 숙지:</strong> 현지 안내 방송 경청, 긴급 안전 앱(Safety Tips) 설치 권장</li>
+            <li class="briefing-item">4. 💳 <strong>카드 결제 및 소액 현금 준비:</strong> 주요 상권은 카드 결제가 보편화되어 있으나 야시장·노점 이용 시 소액 현금 지참 추천</li>
+        </ol>
+        <p id="briefingMeta" class="briefing-meta">데이터 기준일: 2026-12-15 | 출처: 외교부 해외안전여행 · 한국수출입은행</p>
+    </section>
+
+    <!-- 6. 유사 조건 대체 여행지 추천 -->
+    <!-- [DUMMY DATA - 추후 추천 API 연동 시 교체] -->
+    <section class="alternative-bar" aria-label="유사 조건 대체 여행지 추천">
+        <span class="alternative-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+                <line x1="9" y1="3" x2="9" y2="18"/>
+                <line x1="15" y1="6" x2="15" y2="21"/>
+            </svg>
+            유사 조건 대체 여행지 추천:
+        </span>
+        <div id="alternativeList" class="alternative-list">
+            <button type="button" class="alternative-btn" data-country="illit" data-city="cherish">아일릿 국 체리쉬 타운 ✨</button>
+            <span class="alternative-sep">|</span>
+            <button type="button" class="alternative-btn" data-country="japan" data-city="osaka">일본 오사카 🇯🇵</button>
+        </div>
+    </section>
+
+</main>
+
+<!-- Thymeleaf 실행 시 th:src 적용, 정적 파일로 직접 열어도 src 상대경로로 JS 적용 -->
+<script th:src="@{/js/travel.js}" src="../../static/js/travel.js"></script>
+</body>
+</html>

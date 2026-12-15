@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
+</head>
+<body>
+<header th:fragment="header" class="site-header">
+    <div class="header-inner">
+        <a th:href="@{/}" href="/" class="header-brand">
+            <span class="brand-logo-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 2L11 13"/>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+                </svg>
+            </span>
+            <span class="brand-title">트래블비서</span>
+            <span class="brand-badge">AI 여행 비서</span>
+        </a>
+
+        <nav class="header-nav" aria-label="주요 메뉴">
+            <a th:href="@{/notice}" href="/notice" class="nav-link">공지사항</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <a th:href="@{/member/mypage}" href="/member/mypage" class="nav-link">마이페이지</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <a th:href="@{/admin}" href="/admin" class="nav-link">관리자 페이지</a>
+            <span class="nav-divider" aria-hidden="true"></span>
+            <!-- [DUMMY DATA - 추후 로그인 세션 연동 시 사용자명/로그인 상태 동적 처리] -->
+            <a th:href="@{/member/logout}" href="/member/logout" class="nav-link nav-link--user">로그아웃 (여행가님)</a>
+        </nav>
+    </div>
+</header>
+</body>
+</html>

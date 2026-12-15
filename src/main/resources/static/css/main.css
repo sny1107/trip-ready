@@ -1,0 +1,705 @@
+/* ============================================================================
+ * Main Travel Page Stylesheet (main.css)
+ * ============================================================================ */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    background-color: #f4f7fb;
+    color: #1f2937;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.main-wrapper {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 20px 20px 52px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* ----------------------------------------------------------------------------
+ * 1. Search / Filter Bar
+ * ---------------------------------------------------------------------------- */
+.search-bar-card {
+    max-width: 710px;
+    width: 100%;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border: 1px solid #e4e9f2;
+    border-radius: 13px;
+    padding: 14px 18px 16px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.search-form {
+    display: grid;
+    grid-template-columns: 1.12fr 1.02fr 1.02fr 0.88fr auto;
+    gap: 10px;
+    align-items: end;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.form-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6b7280;
+    padding-left: 2px;
+    letter-spacing: -0.01em;
+}
+
+.form-control {
+    height: 36px;
+    width: 100%;
+    padding: 0 11px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    color: #111827;
+    background-color: #ffffff;
+    border: 1px solid #dce2ec;
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus,
+.stay-input-box:focus-within {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-control[readonly] {
+    background-color: #f8fafc;
+    color: #374151;
+    border-color: #e2e8f0;
+    cursor: default;
+}
+
+select.form-control {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 30px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 13px 13px;
+}
+
+/* 체류 기간 입력 박스 ("4일" 형태로 왼쪽 정렬 표시) */
+.stay-input-box {
+    display: flex;
+    align-items: center;
+    cursor: text;
+    padding: 0 11px;
+}
+
+.stay-number-input {
+    width: 18px;
+    min-width: 14px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    color: #111827;
+    text-align: left;
+    -moz-appearance: textfield;
+}
+
+.stay-number-input::-webkit-outer-spin-button,
+.stay-number-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.stay-unit {
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    user-select: none;
+}
+
+.btn-search {
+    height: 36px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #21409a 0%, #1a337d 100%);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(26, 51, 125, 0.22);
+    transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.btn-search:hover {
+    filter: brightness(1.08);
+}
+
+.btn-search:active {
+    transform: translateY(1px);
+}
+
+.btn-search svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* ----------------------------------------------------------------------------
+ * 2. Destination Summary Banner
+ * ---------------------------------------------------------------------------- */
+.summary-card {
+    background-color: #ffffff;
+    border: 1px solid #e4e9f2;
+    border-radius: 13px;
+    padding: 20px 24px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+}
+
+.summary-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+}
+
+.summary-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #111827;
+    letter-spacing: -0.025em;
+}
+
+.summary-flag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+    padding: 3px 6px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+}
+
+.summary-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 13px;
+}
+
+.summary-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.8px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: -0.01em;
+}
+
+.status-badge--green {
+    background-color: #e9f9ef;
+    color: #15803d;
+    border: 1px solid #ccefd9;
+}
+
+.status-badge--amber {
+    background-color: #fef9db;
+    color: #a16207;
+    border: 1px solid #f7e6a1;
+}
+
+/* ----------------------------------------------------------------------------
+ * 3. Section Header & Core Info Grid (2 x 3)
+ * ---------------------------------------------------------------------------- */
+.section-heading {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 11px;
+    letter-spacing: -0.02em;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.info-card {
+    background-color: #ffffff;
+    border: 1px solid #e4e9f2;
+    border-radius: 13px;
+    padding: 17px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.025);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.info-card:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.045);
+}
+
+.info-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background-color: #f3f6fa;
+    color: #4b5563;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.info-icon-box svg {
+    width: 19px;
+    height: 19px;
+}
+
+.info-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.info-card-title {
+    font-size: 13.8px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 5px;
+    letter-spacing: -0.015em;
+}
+
+.info-line {
+    font-size: 12.4px;
+    color: #4b5563;
+    line-height: 1.56;
+    letter-spacing: -0.01em;
+}
+
+.info-line strong {
+    color: #1f2937;
+    font-weight: 600;
+}
+
+.info-line + .info-line {
+    margin-top: 2px;
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. Telecom & Internet Section
+ * ---------------------------------------------------------------------------- */
+.telecom-card {
+    background-color: #ffffff;
+    border: 1px solid #e4e9f2;
+    border-radius: 13px;
+    padding: 18px 20px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+}
+
+.telecom-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.telecom-title-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.telecom-title-icon {
+    color: #3b5bdb;
+    display: inline-flex;
+    align-items: center;
+}
+
+.telecom-title-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.telecom-title {
+    font-size: 14.8px;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.02em;
+}
+
+.telecom-recommend-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #2563eb;
+    background-color: #eef4ff;
+    border: 1px solid #d4e3ff;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.telecom-filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.filter-tab {
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    color: #4b5563;
+    background-color: #eef2f6;
+    border: 1px solid transparent;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.filter-tab:hover {
+    background-color: #e2e8f0;
+    color: #1f2937;
+}
+
+.filter-tab.is-active {
+    background-color: #1e3a8a;
+    color: #ffffff;
+}
+
+.telecom-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.telecom-option {
+    position: relative;
+    background-color: #ffffff;
+    border: 1px solid #e4e9f2;
+    border-radius: 11px;
+    padding: 14px 13px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
+}
+
+.telecom-option:hover {
+    border-color: #93c5fd;
+}
+
+.telecom-option.is-recommended {
+    border: 1.5px solid #4c82f7;
+    background-color: #f3f8ff;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.09);
+}
+
+.telecom-option-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 7px;
+}
+
+.telecom-option-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.2px;
+    font-weight: 700;
+    color: #111827;
+    letter-spacing: -0.015em;
+}
+
+.telecom-option-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #4b5563;
+    flex-shrink: 0;
+}
+
+.telecom-option-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+.telecom-option.is-recommended .telecom-option-name,
+.telecom-option.is-recommended .telecom-option-icon {
+    color: #1d4ed8;
+}
+
+.telecom-option-badge {
+    display: none;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #ffffff;
+    background-color: #2563eb;
+    padding: 2px 8px;
+    border-radius: 999px;
+    line-height: 1.25;
+}
+
+.telecom-option.is-recommended .telecom-option-badge {
+    display: inline-block;
+}
+
+.telecom-option-summary {
+    font-size: 11.8px;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 5px;
+    line-height: 1.45;
+}
+
+.telecom-option-desc {
+    font-size: 11.5px;
+    color: #6b7280;
+    line-height: 1.5;
+}
+
+.telecom-tip-bar {
+    background-color: #f8fafc;
+    border: 1px solid #edf1f7;
+    border-radius: 9px;
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.telecom-tip-text {
+    font-size: 12px;
+    color: #4b5563;
+}
+
+.telecom-tip-text strong {
+    color: #1f2937;
+    font-weight: 600;
+}
+
+.carrier-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.carrier-chip {
+    font-size: 11px;
+    font-weight: 600;
+    color: #4b5563;
+    background-color: #ffffff;
+    border: 1px solid #dce2ec;
+    border-radius: 5px;
+    padding: 3px 9px;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.carrier-chip:hover {
+    border-color: #2563eb;
+    color: #1d4ed8;
+    background-color: #eff6ff;
+}
+
+/* ----------------------------------------------------------------------------
+ * 5. AI Briefing & Safety Notice Card
+ * ---------------------------------------------------------------------------- */
+.briefing-card {
+    background-color: #fffdf2;
+    border: 1px solid #f5e6a8;
+    border-left: 4px solid #f5c342;
+    border-radius: 11px;
+    padding: 18px 22px;
+    box-shadow: 0 1px 4px rgba(245, 195, 66, 0.07);
+}
+
+.briefing-title {
+    font-size: 14.8px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: -0.02em;
+}
+
+.briefing-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.briefing-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: #92400e;
+    background-color: #fef3c7;
+    padding: 2px 8px;
+    border-radius: 5px;
+}
+
+.briefing-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 11px;
+}
+
+.briefing-item {
+    font-size: 12.5px;
+    color: #374151;
+    line-height: 1.55;
+}
+
+.briefing-item strong {
+    color: #111827;
+    font-weight: 700;
+}
+
+.briefing-meta {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+/* ----------------------------------------------------------------------------
+ * 6. Alternative Destinations Bar
+ * ---------------------------------------------------------------------------- */
+.alternative-bar {
+    background-color: #ffffff;
+    border: 1px solid #e4e9f2;
+    border-left: 4px solid #3b82f6;
+    border-radius: 11px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.025);
+}
+
+.alternative-label {
+    font-size: 12.8px;
+    font-weight: 700;
+    color: #111827;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.alternative-label svg {
+    width: 15px;
+    height: 15px;
+    color: #3b82f6;
+}
+
+.alternative-list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.alternative-btn {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    padding: 3px 7px;
+    border-radius: 6px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.alternative-btn:hover {
+    color: #1d4ed8;
+    background-color: #eff6ff;
+}
+
+.alternative-sep {
+    color: #d1d5db;
+    font-size: 11.5px;
+}
+
+/* ----------------------------------------------------------------------------
+ * Responsive
+ * ---------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+    .search-form {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .btn-search {
+        grid-column: span 2;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .telecom-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-search {
+        grid-column: span 1;
+    }
+
+    .telecom-grid {
+        grid-template-columns: 1fr;
+    }
+}
