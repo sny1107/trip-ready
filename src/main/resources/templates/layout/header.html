@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
+
 </head>
 <body>
 <header th:fragment="header" class="site-header">
@@ -47,8 +48,17 @@
                          style="width:26px; height:26px; border-radius:50%; object-fit:cover;">
                     <span sec:authentication="principal.nickname">닉네임</span>님
                 </span>
+                <span class="nav-divider" aria-hidden="true"></span>
 
-                <!--/* 로그아웃 버튼은 마이페이지 안에 있어요 (이 주석은 화면에 출력되지 않음) */-->
+                <form th:action="@{/logout}"
+                      method="post"
+                      class="header-logout-form">
+
+                    <button type="submit" class="header-logout-btn">
+                        로그아웃
+                    </button>
+
+                </form>
             </th:block>
         </nav>
     </div>

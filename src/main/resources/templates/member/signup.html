@@ -1,81 +1,286 @@
+
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>회원가입 | 트립레디</title>
-    <!-- 디자인은 D 담당: 아래 name 속성과 th:* 속성만 유지하면 마크업·CSS는 자유롭게 바꿔도 됩니다 -->
-    <style>
-        body { font-family: sans-serif; max-width: 420px; margin: 40px auto; }
-        label { display: block; margin-top: 14px; font-weight: bold; }
-        input { width: 100%; padding: 8px; box-sizing: border-box; }
-        .row { display: flex; gap: 6px; } .row input { flex: 1; } .row button { white-space: nowrap; }
-        .error { color: #d33; font-size: 13px; } .ok { color: #2a7; font-size: 13px; }
-        #preview { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; display: block; margin: 8px 0; }
-        button[type=submit] { margin-top: 20px; width: 100%; padding: 10px; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/member.css}">
+
+    <title>회원가입 | 트래블비서</title>
 </head>
-<body>
-<h1>회원가입</h1>
 
-<form th:action="@{/signup}" th:object="${signupRequest}" method="post" enctype="multipart/form-data">
-    <p class="error" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></p>
+<body class="th-page">
 
-    <label for="email">이메일</label>
-    <div class="row">
-        <input type="email" id="email" th:field="*{email}" required>
-        <button type="button" id="checkEmailBtn">중복확인</button>
-    </div>
-    <p id="emailMsg" class="error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
-    <p id="emailMsg" th:unless="${#fields.hasErrors('email')}"></p>
+<header th:replace="~{layout/header :: header}"></header>
 
-    <label for="password">비밀번호</label>
-    <input type="password" id="password" th:field="*{password}" placeholder="영문+숫자 8~20자" required>
-    <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+<main class="th-auth th-auth-wide">
+    <section class="th-card">
 
-    <label for="passwordConfirm">비밀번호 확인</label>
-    <input type="password" id="passwordConfirm" th:field="*{passwordConfirm}" required>
-    <p class="error" th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}"></p>
+        <h1 class="th-title">회원가입</h1>
+        <p class="th-intro">
+            트래블비서와 함께 새로운 여행을 시작하세요.
+        </p>
 
-    <label for="nickname">닉네임</label>
-    <div class="row">
-        <input type="text" id="nickname" th:field="*{nickname}" placeholder="한글·영문·숫자 2~12자" required>
-        <button type="button" id="checkNicknameBtn">중복확인</button>
-    </div>
-    <p id="nicknameMsg" class="error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}"></p>
-    <p id="nicknameMsg" th:unless="${#fields.hasErrors('nickname')}"></p>
+        <form th:action="@{/signup}"
+              th:object="${signupRequest}"
+              method="post"
+              enctype="multipart/form-data">
 
-    <label for="profileImage">프로필 사진 (선택)</label>
-    <img id="preview" th:src="@{/images/default-profile.png}" alt="프로필 미리보기">
-    <input type="file" id="profileImage" name="profileImage" accept="image/jpeg,image/png,image/gif,image/webp">
-    <p class="error" th:if="${#fields.hasErrors('profileImage')}" th:errors="*{profileImage}"></p>
+            <!-- 전체 오류 메시지 -->
+            <p class="th-alert th-alert-error"
+               th:if="${#fields.hasGlobalErrors()}"
+               th:text="${#fields.globalErrors()[0]}">
+            </p>
 
-    <button type="submit">가입하기</button>
-</form>
-<p>이미 회원이신가요? <a th:href="@{/login}">로그인</a></p>
+            <!-- 프로필 사진 -->
+            <div class="th-profile-upload">
+
+                <img id="preview"
+                     class="th-avatar th-avatar-lg"
+                     th:src="@{/images/default-profile.png}"
+                     alt="프로필 미리보기">
+
+                <label for="profileImage"
+                       class="th-btn th-btn-outline">
+                    프로필 사진 선택
+                </label>
+
+                <input type="file"
+                       id="profileImage"
+                       name="profileImage"
+                       accept="image/jpeg,image/png,image/gif,image/webp"
+                       class="th-file-hidden">
+
+                <span class="th-muted">
+                    프로필 사진은 선택 사항입니다.
+                </span>
+
+                <p class="th-error-text"
+                   th:if="${#fields.hasErrors('profileImage')}"
+                   th:errors="*{profileImage}">
+                </p>
+
+            </div>
+
+            <!-- 이메일 -->
+            <div class="th-field">
+                <label class="th-label" for="email">
+                    이메일
+                </label>
+
+                <div class="th-input-row">
+                    <input class="th-input"
+                           type="email"
+                           id="email"
+                           th:field="*{email}"
+                           placeholder="이메일을 입력해 주세요."
+                           autocomplete="email"
+                           required>
+
+                    <button class="th-btn th-btn-outline"
+                            type="button"
+                            id="checkEmailBtn">
+                        중복 확인
+                    </button>
+                </div>
+
+                <p id="emailMsg"
+                   class="th-error-text"
+                   aria-live="polite"
+                   th:text="${#fields.hasErrors('email') ? #fields.errors('email')[0] : ''}">
+                </p>
+            </div>
+
+            <!-- 비밀번호 -->
+            <div class="th-field">
+                <label class="th-label" for="password">
+                    비밀번호
+                </label>
+
+                <input class="th-input"
+                       type="password"
+                       id="password"
+                       th:field="*{password}"
+                       placeholder="영문+숫자 8~20자"
+                       autocomplete="new-password"
+                       required>
+
+                <p class="th-error-text"
+                   th:if="${#fields.hasErrors('password')}"
+                   th:errors="*{password}">
+                </p>
+            </div>
+
+            <!-- 비밀번호 확인 -->
+            <div class="th-field">
+                <label class="th-label" for="passwordConfirm">
+                    비밀번호 확인
+                </label>
+
+                <input class="th-input"
+                       type="password"
+                       id="passwordConfirm"
+                       th:field="*{passwordConfirm}"
+                       placeholder="비밀번호를 다시 입력해 주세요."
+                       autocomplete="new-password"
+                       required>
+
+                <p class="th-error-text"
+                   th:if="${#fields.hasErrors('passwordConfirm')}"
+                   th:errors="*{passwordConfirm}">
+                </p>
+            </div>
+
+            <!-- 닉네임 -->
+            <div class="th-field">
+                <label class="th-label" for="nickname">
+                    닉네임
+                </label>
+
+                <div class="th-input-row">
+                    <input class="th-input"
+                           type="text"
+                           id="nickname"
+                           th:field="*{nickname}"
+                           placeholder="한글·영문·숫자 2~12자"
+                           required>
+
+                    <button class="th-btn th-btn-outline"
+                            type="button"
+                            id="checkNicknameBtn">
+                        중복 확인
+                    </button>
+                </div>
+
+                <p id="nicknameMsg"
+                   class="th-error-text"
+                   aria-live="polite"
+                   th:text="${#fields.hasErrors('nickname') ? #fields.errors('nickname')[0] : ''}">
+                </p>
+            </div>
+
+            <!-- 회원가입 버튼 -->
+            <button class="th-btn th-btn-block"
+                    type="submit">
+                가입하기
+            </button>
+
+        </form>
+
+        <hr class="th-divider">
+
+        <div class="th-auth-links">
+            <span class="th-muted">이미 회원이신가요?</span>
+            <a class="th-link" th:href="@{/login}">
+                로그인
+            </a>
+        </div>
+
+        <div class="th-auth-links">
+            <a class="th-link" th:href="@{/}">
+                메인 페이지로 돌아가기
+            </a>
+        </div>
+
+    </section>
+</main>
 
 <script>
-    // 중복확인: GET /api/members/check-xxx → {"success":true,"data":{"available":true,"message":"..."}}
+    // 이메일 및 닉네임 중복 확인
     async function check(url, msgEl) {
-        const res = await fetch(url);
-        const body = await res.json();
-        const result = body.data;
-        msgEl.textContent = result ? result.message : body.message;
-        msgEl.className = result && result.available ? 'ok' : 'error';
+        try {
+            const res = await fetch(url);
+            const body = await res.json();
+            const result = body.data;
+
+            msgEl.textContent = result
+                ? result.message
+                : body.message;
+
+            msgEl.className = result && result.available
+                ? 'th-success-text'
+                : 'th-error-text';
+
+        } catch (error) {
+            msgEl.textContent =
+                '확인 중 오류가 발생했습니다. 다시 시도해 주세요.';
+            msgEl.className = 'th-error-text';
+        }
     }
-    document.getElementById('checkNicknameBtn').addEventListener('click', () => {
-        const v = document.getElementById('nickname').value;
-        check('/api/members/check-nickname?nickname=' + encodeURIComponent(v), document.getElementById('nicknameMsg'));
-    });
-    document.getElementById('checkEmailBtn').addEventListener('click', () => {
-        const v = document.getElementById('email').value;
-        check('/api/members/check-email?email=' + encodeURIComponent(v), document.getElementById('emailMsg'));
-    });
+
+    // 이메일 중복 확인
+    document.getElementById('checkEmailBtn')
+        .addEventListener('click', () => {
+
+            const input = document.getElementById('email');
+            const msg = document.getElementById('emailMsg');
+
+            if (!input.value.trim() || !input.checkValidity()) {
+                msg.textContent = '올바른 이메일을 입력해 주세요.';
+                msg.className = 'th-error-text';
+                return;
+            }
+
+            check(
+                '/api/members/check-email?email='
+                + encodeURIComponent(input.value),
+                msg
+            );
+        });
+
+    // 닉네임 중복 확인
+    document.getElementById('checkNicknameBtn')
+        .addEventListener('click', () => {
+
+            const v = document.getElementById('nickname').value;
+            const msg = document.getElementById('nicknameMsg');
+
+            if (!v.trim()) {
+                msg.textContent = '닉네임을 입력해 주세요.';
+                msg.className = 'th-error-text';
+                return;
+            }
+
+            check(
+                '/api/members/check-nickname?nickname='
+                + encodeURIComponent(v),
+                msg
+            );
+        });
+
+    // 입력값 변경 시 이전 중복 확인 메시지 초기화
+    document.getElementById('email')
+        .addEventListener('input', () => {
+            document.getElementById('emailMsg').textContent = '';
+        });
+
+    document.getElementById('nickname')
+        .addEventListener('input', () => {
+            document.getElementById('nicknameMsg').textContent = '';
+        });
+
     // 프로필 사진 미리보기
-    document.getElementById('profileImage').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        const preview = document.getElementById('preview');
-        preview.src = file ? URL.createObjectURL(file) : '/images/default-profile.png';
-    });
+    let previewUrl = null;
+
+    document.getElementById('profileImage')
+        .addEventListener('change', (e) => {
+
+            const file = e.target.files[0];
+            const preview = document.getElementById('preview');
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
+
+            previewUrl = file ? URL.createObjectURL(file) : null;
+
+            preview.src = previewUrl
+                || '/images/default-profile.png';
+        });
 </script>
+
 </body>
 </html>

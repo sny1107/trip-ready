@@ -1,32 +1,135 @@
+
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>로그인 | 트립레디</title>
-    <!-- 디자인은 D 담당: form action, input name(email, password)만 유지해 주세요 -->
-    <style>
-        body { font-family: sans-serif; max-width: 380px; margin: 60px auto; }
-        label { display: block; margin-top: 14px; font-weight: bold; }
-        input { width: 100%; padding: 8px; box-sizing: border-box; }
-        .error { color: #d33; } .ok { color: #2a7; }
-        button { margin-top: 20px; width: 100%; padding: 10px; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/member.css}">
+
+    <title>로그인 | 트래블비서</title>
 </head>
-<body>
-<h1>로그인</h1>
 
-<p class="ok" th:if="${signupSuccess}">회원가입이 완료되었습니다. 로그인해 주세요.</p>
-<p class="error" th:if="${param.error}">이메일 또는 비밀번호가 올바르지 않습니다.</p>
+<body class="th-page">
 
-<form th:action="@{/login}" method="post">
-    <label for="email">이메일</label>
-    <input type="email" id="email" name="email" required autofocus>
+<header th:replace="~{layout/header :: header}"></header>
 
-    <label for="password">비밀번호</label>
-    <input type="password" id="password" name="password" required>
+<main class="th-auth">
+    <section class="th-card">
 
-    <button type="submit">로그인</button>
-</form>
-<p>아직 회원이 아니신가요? <a th:href="@{/signup}">회원가입</a></p>
+        <h1 class="th-title">로그인</h1>
+        <p class="th-intro">
+            당신의 여행 준비를 함께합니다.
+        </p>
+
+        <!-- 회원가입 성공 메시지 -->
+        <p class="th-alert th-alert-success"
+           th:if="${signupSuccess}">
+            회원가입이 완료되었습니다. 로그인해 주세요.
+        </p>
+
+
+        <!-- 로그인 폼 -->
+        <form th:action="@{/login}" method="post">
+
+            <div class="th-field">
+                <label class="th-label" for="email">
+                    이메일
+                </label>
+                <input class="th-input"
+                       type="email"
+                       id="email"
+                       name="email"
+                       placeholder="이메일을 입력해 주세요."
+                       autocomplete="email"
+                       required autofocus>
+            </div>
+
+            <div class="th-field">
+                <label class="th-label" for="password">
+                    비밀번호
+                </label>
+                <input class="th-input"
+                       type="password"
+                       id="password"
+                       name="password"
+                       placeholder="비밀번호를 입력해 주세요."
+                       autocomplete="current-password"
+                       required>
+            </div>
+
+            <button class="th-btn th-btn-block" type="submit">
+                로그인
+            </button>
+
+        </form>
+
+        <hr class="th-divider">
+
+        <div class="th-auth-links">
+            <span class="th-muted">아직 회원이 아니신가요?</span>
+            <a class="th-link" th:href="@{/signup}">
+                회원가입
+            </a>
+        </div>
+
+        <div class="th-auth-links">
+            <a class="th-link" th:href="@{/}">
+                메인 페이지로 돌아가기
+            </a>
+        </div>
+
+    </section>
+</main>
+
+<!-- 로그인 오류 팝업 -->
+<dialog id="loginErrorModal"
+        class="th-login-modal"
+        aria-labelledby="loginErrorTitle"
+        th:if="${param.error}">
+
+    <div class="th-login-modal-icon">!</div>
+
+    <h2 id="loginErrorTitle">로그인 실패</h2>
+
+    <p>
+        이메일 또는 비밀번호가 올바르지 않습니다.<br>
+        다시 확인해 주세요.
+    </p>
+
+    <button type="button"
+            class="th-btn th-btn-block"
+            onclick="closeLoginError()">
+        확인
+    </button>
+
+</dialog>
+
+<script>
+    const loginErrorModal =
+        document.getElementById('loginErrorModal');
+
+    if (loginErrorModal) {
+        loginErrorModal.showModal();
+
+        loginErrorModal.addEventListener('cancel', (e) => {
+            e.preventDefault();
+            closeLoginError();
+        });
+    }
+
+    function closeLoginError() {
+        loginErrorModal.close();
+
+        const url = new URL(window.location.href);
+        url.searchParams.delete('error');
+        window.history.replaceState({}, '', url);
+
+        document.getElementById('email').focus();
+    }
+</script>
+
 </body>
 </html>

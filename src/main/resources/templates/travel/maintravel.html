@@ -9,6 +9,7 @@
     <!-- Thymeleaf 실행 시 th:href 적용, 정적 파일로 직접 열어도 href 상대경로로 스타일 적용 -->
     <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
     <link rel="stylesheet" th:href="@{/css/main.css}" href="../../static/css/main.css">
+    <link rel="stylesheet" th:href="@{/css/withdraw.css}">
 </head>
 <body>
 
@@ -389,5 +390,35 @@
 
 <!-- Thymeleaf 실행 시 th:src 적용, 정적 파일로 직접 열어도 src 상대경로로 JS 적용 -->
 <script th:src="@{/js/travel.js}" src="../../static/js/travel.js"></script>
+<!-- 회원 탈퇴 완료 팝업 -->
+<dialog id="withdrawSuccessModal"
+        class="withdraw-success-modal"
+        th:if="${withdrawn == true}">
+
+    <div class="withdraw-success-icon">✓</div>
+
+    <h2>회원 탈퇴 완료</h2>
+
+    <p>
+        회원 탈퇴가 완료되었습니다.<br>
+        그동안 트래블비서를 이용해 주셔서 감사합니다.
+    </p>
+
+    <button type="button"
+            onclick="document.getElementById('withdrawSuccessModal').close()">
+        확인
+    </button>
+
+</dialog>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const modal = document.getElementById('withdrawSuccessModal');
+
+        if (modal) {
+            modal.showModal();
+        }
+    });
+</script>
 </body>
 </html>
