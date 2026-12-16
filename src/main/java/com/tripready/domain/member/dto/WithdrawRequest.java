@@ -1,7 +1,6 @@
 package com.tripready.domain.member.dto;
 
 import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,7 +9,7 @@ import lombok.Setter;
 @Setter
 public class WithdrawRequest {
 
-    @NotBlank(message = "비밀번호를 입력해 주세요.")
+    /** 이메일 가입 회원만 입력 (소셜 회원은 비워도 됨, 확인은 서비스에서) */
     private String password;
 
     @AssertTrue(message = "탈퇴 안내를 확인하고 체크해 주세요.")

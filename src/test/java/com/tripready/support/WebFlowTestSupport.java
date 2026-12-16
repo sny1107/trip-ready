@@ -40,11 +40,15 @@ public abstract class WebFlowTestSupport {
 
     protected HttpClient browser;
 
+    /** 가짜 브라우저의 쿠키 보관함 (세션·자동 로그인 쿠키 확인용) */
+    protected CookieManager cookies;
+
     public record Upload(String filename, String contentType, byte[] bytes) {}
 
     protected void newBrowser() {
+        cookies = new CookieManager();
         browser = HttpClient.newBuilder()
-                .cookieHandler(new CookieManager())
+                .cookieHandler(cookies)
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
     }
@@ -55,6 +59,8 @@ public abstract class WebFlowTestSupport {
         fields.put("password", pw);
         fields.put("passwordConfirm", pw);
         fields.put("nickname", nickname);
+        fields.put("agreeTerms", "true");
+        fields.put("agreePrivacy", "true");
         return multipart("/signup", "/signup", fields, "profileImage", file);
     }
 
@@ -103,6 +109,19 @@ public abstract class WebFlowTestSupport {
 
     protected HttpResponse<byte[]> getBytes(String path) throws Exception {
         return browser.send(HttpRequest.newBuilder(uri(path)).build(), HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    /** 이름이 name 인 쿠키가 있는지 */
+    protected boolean hasCookie(String name) {
+        return cookies.getCookieStore().getCookies().stream().anyMatch(c -> c.getName().equals(name));
+    }
+
+    /** 이름이 name 인 쿠키 지우기 (예: JSESSIONID 를 지워 "브라우저를 껐다 켠" 상황 만들기) */
+    protected void removeCookie(String name) {
+        cookies.getCookieStore().getCookies().stream()
+                .filter(c -> c.getName().equals(name))
+                .toList()
+                .forEach(c -> cookies.getCookieStore().remove(null, c));
     }
 
     protected String location(HttpResponse<?> res) {
