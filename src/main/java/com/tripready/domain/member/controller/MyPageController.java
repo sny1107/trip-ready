@@ -3,6 +3,9 @@ package com.tripready.domain.member.controller;
 import com.tripready.domain.member.dto.MyProfileResponse;
 import com.tripready.domain.member.dto.PasswordChangeRequest;
 import com.tripready.domain.member.dto.ProfileUpdateRequest;
+import com.tripready.domain.member.dto.RecoveryInfoUpdateRequest;
+import com.tripready.domain.member.entity.Gender;
+import com.tripready.domain.member.entity.SecurityQuestion;
 import com.tripready.domain.member.dto.WithdrawRequest;
 import com.tripready.domain.member.entity.User;
 import com.tripready.domain.member.service.LoginUser;
@@ -41,6 +44,16 @@ public class MyPageController {
 
     private final MemberService memberService;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
+
+    @ModelAttribute("genders")
+    public Gender[] genders() {
+        return Gender.values();
+    }
+
+    @ModelAttribute("securityQuestions")
+    public SecurityQuestion[] securityQuestions() {
+        return SecurityQuestion.values();
+    }
 
     @GetMapping
     public String mypage() {
@@ -113,6 +126,31 @@ public class MyPageController {
         return "redirect:/mypage/profile";
     }
 
+    /** 아이디·비밀번호 찾기 정보 등록/수정 (이메일 가입 회원만) */
+    @PostMapping("/recovery-info")
+    public String updateRecoveryInfo(@Valid @ModelAttribute("recoveryForm") RecoveryInfoUpdateRequest recoveryForm,
+                                     BindingResult bindingResult,
+                                     @AuthenticationPrincipal LoginUser loginUser,
+                                     RedirectAttributes redirectAttributes, Model model) {
+        if (bindingResult.hasErrors()) {
+            fillPage(model, memberService.getUser(loginUser.getId()));
+            return "member/mypage";
+        }
+        try {
+            memberService.updateRecoveryInfo(loginUser.getId(), recoveryForm);
+        } catch (CustomException e) {
+            if (e.getErrorCode() == ErrorCode.WRONG_CURRENT_PASSWORD) {
+                bindingResult.rejectValue("currentPassword", "wrong", e.getMessage());
+            } else {
+                bindingResult.reject("recoveryFailed", e.getMessage());
+            }
+            fillPage(model, memberService.getUser(loginUser.getId()));
+            return "member/mypage";
+        }
+        redirectAttributes.addFlashAttribute("recoveryUpdated", true);
+        return "redirect:/mypage/profile";
+    }
+
     @PostMapping("/withdraw")
     public String withdraw(@Valid @ModelAttribute("withdrawForm") WithdrawRequest withdrawForm,
                            BindingResult bindingResult,
@@ -151,6 +189,14 @@ public class MyPageController {
         }
         if (!model.containsAttribute("passwordForm")) {
             model.addAttribute("passwordForm", new PasswordChangeRequest());
+        }
+        if (!model.containsAttribute("recoveryForm")) {
+            RecoveryInfoUpdateRequest form = new RecoveryInfoUpdateRequest();
+            form.setName(user.getName());
+            form.setBirthDate(user.getBirthDate());
+            form.setGender(user.getGender());
+            form.setSecurityQuestion(user.getSecurityQuestion());
+            model.addAttribute("recoveryForm", form);
         }
         if (!model.containsAttribute("withdrawForm")) {
             model.addAttribute("withdrawForm", new WithdrawRequest());

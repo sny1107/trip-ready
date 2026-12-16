@@ -15,6 +15,8 @@
         label.remember { display: flex; align-items: center; gap: 6px; font-weight: normal; }
         label.remember input { width: auto; }
         button[type=submit] { margin-top: 20px; width: 100%; padding: 10px; }
+        .find-links { text-align: center; font-size: 13px; margin-top: 12px; }
+        .find-links a { color: #555; }
         .divider { text-align: center; color: #999; margin: 24px 0 12px; font-size: 13px; }
         .social a { display: block; text-align: center; padding: 10px; margin-top: 8px; border-radius: 6px;
                     text-decoration: none; font-weight: bold; }
@@ -28,6 +30,7 @@
 <h1>로그인</h1>
 
 <p class="ok" th:if="${signupSuccess}">회원가입이 완료되었습니다. 로그인해 주세요.</p>
+<p class="ok" th:if="${passwordReset}">비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.</p>
 <p class="error" th:if="${param.error}">이메일 또는 비밀번호가 올바르지 않습니다.</p>
 <p class="error" th:if="${param.social_error != null and param.social_error[0] == 'email_taken'}">
     이미 같은 이메일로 가입된 계정이 있어요. 처음 가입한 방법으로 로그인해 주세요.</p>
@@ -49,6 +52,9 @@
 
     <button type="submit">로그인</button>
 </form>
+<p class="find-links">
+    <a th:href="@{/find-id}">아이디 찾기</a> | <a th:href="@{/find-password}">비밀번호 찾기</a>
+</p>
 <!-- 소셜 로그인: 처음이면 자동 가입, 다음부터는 바로 로그인 -->
 <p class="divider">또는</p>
 <div class="social">

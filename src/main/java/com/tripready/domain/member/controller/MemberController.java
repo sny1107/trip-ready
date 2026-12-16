@@ -1,6 +1,8 @@
 package com.tripready.domain.member.controller;
 
 import com.tripready.domain.member.dto.SignupRequest;
+import com.tripready.domain.member.entity.Gender;
+import com.tripready.domain.member.entity.SecurityQuestion;
 import com.tripready.domain.member.service.MemberService;
 import com.tripready.global.exception.CustomException;
 import com.tripready.global.exception.ErrorCode;
@@ -22,6 +24,17 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class MemberController {
 
     private final MemberService memberService;
+
+    /** 회원가입 화면의 성별 라디오 버튼, 보안 질문 목록 */
+    @ModelAttribute("genders")
+    public Gender[] genders() {
+        return Gender.values();
+    }
+
+    @ModelAttribute("securityQuestions")
+    public SecurityQuestion[] securityQuestions() {
+        return SecurityQuestion.values();
+    }
 
     @GetMapping("/signup")
     public String signupForm(Authentication auth, Model model) {

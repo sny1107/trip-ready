@@ -14,6 +14,11 @@
         .pw-wrap { position: relative; } .pw-wrap input { padding-right: 40px; }
         .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
                      border: none; background: none; cursor: pointer; font-size: 16px; }
+        select { width: 100%; padding: 8px; box-sizing: border-box; }
+        .radio-row { display: flex; gap: 20px; margin-top: 6px; }
+        .radio-row label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; }
+        .radio-row input { width: auto; }
+        .section-title { margin-top: 28px; padding-top: 12px; border-top: 1px solid #eee; font-size: 15px; }
         .terms { margin-top: 20px; border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; }
         .terms label { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: normal; }
         .terms label.all { font-weight: bold; margin-top: 0; padding-bottom: 6px; border-bottom: 1px solid #eee; }
@@ -60,6 +65,37 @@
     <p id="nicknameMsg" class="error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}"></p>
     <p id="nicknameMsg" th:unless="${#fields.hasErrors('nickname')}"></p>
 
+    <!-- 본인 확인 정보: 아이디·비밀번호 찾기에 써요 -->
+    <h3 class="section-title">본인 확인 정보 <small class="hint">(아이디·비밀번호 찾기에 사용)</small></h3>
+
+    <label for="name">이름 (실명)</label>
+    <input type="text" id="name" th:field="*{name}" placeholder="홍길동" required>
+    <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+
+    <label for="birthDate">생년월일</label>
+    <input type="date" id="birthDate" th:field="*{birthDate}" min="1900-01-01" required>
+    <p class="error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></p>
+
+    <label>성별</label>
+    <div class="radio-row">
+        <label th:each="g : ${genders}">
+            <input type="radio" th:field="*{gender}" th:value="${g}" required> <span th:text="${g.label}">남</span>
+        </label>
+    </div>
+    <p class="error" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></p>
+
+    <label for="securityQuestion">보안 질문</label>
+    <select id="securityQuestion" th:field="*{securityQuestion}" required>
+        <option value="">질문을 골라 주세요</option>
+        <option th:each="q : ${securityQuestions}" th:value="${q}" th:text="${q.label}">나의 보물 1호는?</option>
+    </select>
+    <p class="error" th:if="${#fields.hasErrors('securityQuestion')}" th:errors="*{securityQuestion}"></p>
+
+    <label for="securityAnswer">보안 질문 답</label>
+    <input type="text" id="securityAnswer" th:field="*{securityAnswer}" maxlength="50" autocomplete="off" required>
+    <p class="hint">띄어쓰기와 영어 대소문자는 구분하지 않아요. 비밀번호를 찾을 때 똑같이 입력해야 해요.</p>
+    <p class="error" th:if="${#fields.hasErrors('securityAnswer')}" th:errors="*{securityAnswer}"></p>
+
     <label for="profileImage">프로필 사진 (선택)</label>
     <img id="preview" th:src="@{/images/default-profile.png}" alt="프로필 미리보기">
     <input type="file" id="profileImage" name="profileImage" accept="image/jpeg,image/png,image/gif,image/webp">
@@ -80,8 +116,8 @@
         <label><input type="checkbox" class="agree" th:field="*{agreePrivacy}"> [필수] 개인정보 수집·이용 동의</label>
         <details>
             <summary>내용 보기</summary>
-            수집 항목: 이메일, 닉네임, 비밀번호(암호화 저장), 프로필 사진(선택).
-            이용 목적: 회원 식별과 서비스 제공. 보관 기간: 회원 탈퇴 시까지. (팀 프로젝트용 예시)
+            수집 항목: 이메일, 닉네임, 비밀번호(암호화 저장), 이름, 생년월일, 성별, 보안 질문과 답(암호화 저장), 프로필 사진(선택).
+            이용 목적: 회원 식별, 아이디·비밀번호 찾기, 서비스 제공. 보관 기간: 회원 탈퇴 시까지. (팀 프로젝트용 예시)
         </details>
         <p class="error" th:if="${#fields.hasErrors('agreePrivacy')}" th:errors="*{agreePrivacy}"></p>
     </div>
@@ -176,6 +212,9 @@
         $('submitMsg').textContent = message;   // 통과하면 이전 안내를 지움
         if (message) e.preventDefault();
     });
+
+    // ---------- 생년월일: 오늘 이후 날짜는 못 고르게 ----------
+    $('birthDate').max = new Date().toISOString().slice(0, 10);
 
     // ---------- 프로필 사진 미리보기 ----------
     $('profileImage').addEventListener('change', (e) => {

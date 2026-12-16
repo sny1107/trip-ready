@@ -21,6 +21,10 @@ public enum ErrorCode {
     WRONG_CURRENT_PASSWORD(HttpStatus.BAD_REQUEST, "현재 비밀번호가 올바르지 않습니다."),
     SAME_PASSWORD(HttpStatus.BAD_REQUEST, "새 비밀번호가 현재 비밀번호와 같습니다."),
     SOCIAL_NO_PASSWORD(HttpStatus.BAD_REQUEST, "소셜 로그인 회원은 비밀번호를 바꿀 수 없습니다."),
+    RECOVERY_NOT_FOUND(HttpStatus.NOT_FOUND, "일치하는 회원 정보가 없습니다."),
+    RECOVERY_MISMATCH(HttpStatus.BAD_REQUEST, "입력한 정보가 회원 정보와 일치하지 않습니다."),
+    RECOVERY_SOCIAL(HttpStatus.BAD_REQUEST, "소셜 로그인으로 가입한 계정입니다. 가입한 서비스(구글·네이버·카카오)로 로그인해 주세요."),
+    RECOVERY_LOCKED(HttpStatus.TOO_MANY_REQUESTS, "여러 번 틀려서 잠시 막혔습니다. 5분 뒤에 다시 시도해 주세요."),
     ADMIN_CANNOT_WITHDRAW(HttpStatus.BAD_REQUEST, "관리자 계정은 탈퇴할 수 없습니다."),
 
     // 파일
