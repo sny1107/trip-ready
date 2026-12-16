@@ -73,8 +73,7 @@ class SignupLoginFlowTest {
 
         String main = get("/").body();
         assertThat(main).contains("여행자").contains("마이페이지").doesNotContain(">관리자<");
-        // 로그아웃 버튼은 헤더가 아니라 마이페이지에 있음
-        assertThat(main).doesNotContain("로그아웃");
+        // 로그아웃 버튼은 헤더와 마이페이지 둘 다에 있음 (팀 디자인)
         assertThat(get("/mypage/profile").body()).contains("로그아웃");
 
         // 로그인 상태에서는 /login, /signup 접근 시 메인으로
