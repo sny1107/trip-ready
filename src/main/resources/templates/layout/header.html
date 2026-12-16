@@ -48,11 +48,7 @@
                     <span sec:authentication="principal.nickname">닉네임</span>님
                 </span>
 
-                <!-- 로그아웃은 보안(CSRF) 때문에 링크가 아니라 POST 폼으로 보내야 해요 -->
-                <form th:action="@{/logout}" method="post" style="display:inline; margin:0;">
-                    <button type="submit" class="nav-link"
-                            style="background:none; border:none; cursor:pointer; font:inherit; padding:0;">로그아웃</button>
-                </form>
+                <!--/* 로그아웃 버튼은 마이페이지 안에 있어요 (이 주석은 화면에 출력되지 않음) */-->
             </th:block>
         </nav>
     </div>

@@ -15,6 +15,8 @@
         .mypage .row { display: flex; gap: 6px; } .mypage .row input { flex: 1; }
         .mypage .error { color: #d33; font-size: 13px; } .mypage .ok { color: #2a7; font-size: 13px; }
         .mypage button[type=submit] { margin-top: 16px; padding: 8px 16px; }
+        .mypage .card .logout { margin-left: auto; }
+        .mypage .card .logout button { margin-top: 0; padding: 8px 16px; cursor: pointer; }
         .mypage .danger { border-color: #f3c2c2; } .mypage .danger button[type=submit] { color: #d33; }
     </style>
 </head>
@@ -37,6 +39,10 @@
             <span th:text="${profile.email}">email</span><br>
             <small>가입일 <span th:text="${#temporals.format(profile.createdAt, 'yyyy.MM.dd')}"></span></small>
         </div>
+        <!-- 로그아웃: 보안(CSRF) 때문에 링크가 아니라 POST 폼으로 보내야 해요 -->
+        <form class="logout" th:action="@{/logout}" method="post">
+            <button type="submit">로그아웃</button>
+        </form>
     </section>
 
     <!-- 프로필 수정 -->
