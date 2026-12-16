@@ -1,0 +1,66 @@
+/* ============================================================================
+ * Travel Core Inquiry Stylesheet (travel-core.css)
+ * 기존 main.css 수정 충돌 방지를 위해 추가 상태 스타일만 별도 분리
+ * ============================================================================ */
+
+/* 조회 전 빈 배지·태그·메타 영역 여백 정리 (하단 카드 프레임 자체는 그대로 유지) */
+.summary-flag:empty,
+.summary-badges:empty,
+.telecom-recommend-pill:empty,
+.briefing-tags:empty,
+.briefing-list:empty,
+.briefing-meta:empty {
+    display: none;
+}
+
+.summary-card.is-error {
+    border-color: #fca5a5;
+    background-color: #fef2f2;
+}
+
+.summary-card.is-error .summary-title {
+    color: #b91c1c;
+}
+
+.summary-card.is-error .summary-subtitle {
+    color: #991b1b;
+    margin-bottom: 0;
+}
+
+.summary-subtitle:last-child,
+.summary-badges:empty + .summary-subtitle {
+    margin-bottom: 0;
+}
+
+/* 비자 필수 / 여행경보 발령 상태 배지 */
+.status-badge--red {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* 선택된 통신 카드에만 "(추천)" 접미사 표시 */
+.telecom-recommend-suffix {
+    display: none;
+}
+
+.telecom-option.is-recommended .telecom-recommend-suffix {
+    display: inline;
+}
+
+/* 미구현 하단 블록(AI 브리핑, 대체 여행지)이 비어 있을 때도 깔끔한 카드 형태 유지 */
+.briefing-card .briefing-title:last-child,
+.briefing-card:not(:has(.briefing-item)) .briefing-title {
+    margin-bottom: 0;
+}
+
+/* 체류 기간 최대 3자리 입력 여유 */
+.stay-number-input {
+    width: 30px;
+}
+
+.btn-search:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+

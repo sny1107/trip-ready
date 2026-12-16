@@ -2,191 +2,644 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>마이페이지 | 트래블비서</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
     <link rel="stylesheet" th:href="@{/css/header.css}">
-    <!-- 디자인은 D 담당: form action, input name, th:* 속성만 유지하면 마크업·CSS는 자유롭게 바꿔도 됩니다 -->
+    <link rel="stylesheet" th:href="@{/css/member.css}">
+
+    <title>마이페이지 | 트래블비서</title>
+
+    <!-- [dev] 찾기 정보 섹션용 스타일 (나중에 member.css로 옮겨도 OK) -->
     <style>
-        .mypage { max-width: 560px; margin: 32px auto; font-family: sans-serif; }
-        .mypage section { border: 1px solid #ddd; border-radius: 8px; padding: 16px 20px; margin-top: 20px; }
-        .mypage .card { display: flex; gap: 16px; align-items: center; }
-        .mypage .card img, #preview { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
-        .mypage label { display: block; margin-top: 12px; font-weight: bold; }
-        .mypage select, .mypage input[type=date] { width: 100%; padding: 8px; box-sizing: border-box; }
-        .mypage .radio-row { display: flex; gap: 20px; margin-top: 6px; }
-        .mypage .radio-row label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; }
-        .mypage .notice { background: #fff8e6; border: 1px solid #f3dca0; border-radius: 6px; padding: 10px 12px; font-size: 14px; }
-        .mypage input[type=text], .mypage input[type=password] { width: 100%; padding: 8px; box-sizing: border-box; }
-        .mypage .row { display: flex; gap: 6px; } .mypage .row input { flex: 1; }
-        .mypage .error { color: #d33; font-size: 13px; } .mypage .ok { color: #2a7; font-size: 13px; }
-        .mypage button[type=submit] { margin-top: 16px; padding: 8px 16px; }
-        .mypage .card .logout { margin-left: auto; }
-        .mypage .card .logout button { margin-top: 0; padding: 8px 16px; cursor: pointer; }
-        .mypage .danger { border-color: #f3c2c2; } .mypage .danger button[type=submit] { color: #d33; }
+        .radio-row { display: flex; gap: 20px; margin-top: 6px; }
+        .radio-row label { display: flex; align-items: center; gap: 6px; font-weight: normal; cursor: pointer; }
+        .radio-row input { width: auto; }
+        .th-my-notice { background: #fff8e6; border: 1px solid #f3dca0; border-radius: 6px;
+                        padding: 10px 12px; font-size: 14px; margin-bottom: 16px; }
+        .th-my-sub-info { display: block; color: #666; margin: 2px 0; }
     </style>
 </head>
-<body>
-<!-- 팀 공통 헤더 -->
-<div th:replace="~{layout/header :: header}"></div>
 
-<main class="mypage">
-    <h1>마이페이지</h1>
+<body class="th-page">
 
-    <p class="ok" th:if="${profileUpdated}">프로필이 수정되었습니다.</p>
-    <p class="ok" th:if="${passwordChanged}">비밀번호가 변경되었습니다.</p>
-    <p class="ok" th:if="${recoveryUpdated}">아이디·비밀번호 찾기 정보가 저장되었습니다.</p>
-    <!-- 예전에 가입해서 찾기 정보가 없는 이메일 회원에게 안내 -->
-    <p class="notice" th:if="${!profile.social and !profile.recoveryReady}">
-        아이디·비밀번호 찾기 정보가 아직 없어요. 아래 <b>아이디·비밀번호 찾기 정보</b>에서 등록해 주세요.
-    </p>
+<header th:replace="~{layout/header :: header}"></header>
 
-    <!-- 내 정보 -->
-    <section class="card">
-        <img th:src="${profile.profileImage}" alt="프로필 사진">
-        <div>
-            <strong th:text="${profile.nickname}">닉네임</strong>
-            <span th:if="${profile.role == 'ADMIN'}">(관리자)</span><br>
-            <span th:unless="${profile.social}" th:text="${profile.email}">email</span>
-            <span th:if="${profile.social}" th:text="${profile.providerLabel} + ' 계정으로 가입'">카카오 계정으로 가입</span><br>
-            <small th:if="${profile.name != null}">
-                <span th:text="${profile.name}">홍길동</span>
-                <span th:if="${profile.birthDate != null}" th:text="' · ' + ${#temporals.format(profile.birthDate, 'yyyy.MM.dd')}"></span>
-                <span th:if="${profile.genderLabel != null}" th:text="' · ' + ${profile.genderLabel}"></span><br>
-            </small>
-            <small>가입일 <span th:text="${#temporals.format(profile.createdAt, 'yyyy.MM.dd')}"></span></small>
+<main class="th-my-container">
+
+    <div class="th-my-heading">
+        <h1>마이페이지</h1>
+        <p>회원정보와 여행 준비를 관리하세요.</p>
+    </div>
+
+    <div class="th-my-layout">
+
+        <!-- 왼쪽 사이드 메뉴 -->
+        <aside class="th-my-sidebar">
+
+            <div class="th-my-side-profile">
+                <img th:src="${profile.profileImage}" alt="프로필 사진">
+                <strong>
+                    <span th:text="${profile.nickname}">닉네임</span>님
+                </strong>
+                <span class="th-muted"
+                      th:text="${profile.role == 'ADMIN' ? '관리자' : '일반 회원'}">
+                    일반 회원
+                </span>
+            </div>
+
+            <hr class="th-divider">
+
+            <nav class="th-my-nav">
+                <a href="#my-info" class="active">내 정보</a>
+                <a href="#profile-edit">프로필 수정</a>
+                <!-- 소셜 회원은 비밀번호가 없어서 메뉴 숨김 -->
+                <a href="#password-edit" th:unless="${profile.social}">비밀번호 변경</a>
+                <!-- [dev] 찾기 정보 메뉴 -->
+                <a href="#recovery-edit" th:unless="${profile.social}">찾기 정보 관리</a>
+
+                <a th:if="${profile.role == 'ADMIN'}"
+                   th:href="@{/admin}">
+                    관리자 페이지
+                </a>
+
+                <hr class="th-divider">
+
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="th-my-logout">
+                        로그아웃
+                    </button>
+                </form>
+
+                <a href="#withdraw"
+                   class="th-my-danger-link"
+                   th:if="${profile.role != 'ADMIN'}">
+                    회원 탈퇴
+                </a>
+            </nav>
+
+        </aside>
+
+        <!-- 오른쪽 콘텐츠 -->
+        <div class="th-my-content">
+
+            <!-- 수정 완료 메시지 -->
+            <p class="th-alert th-alert-success"
+               th:if="${profileUpdated}">
+                프로필이 수정되었습니다.
+            </p>
+
+            <p class="th-alert th-alert-success"
+               th:if="${passwordChanged}">
+                비밀번호가 변경되었습니다.
+            </p>
+
+            <!-- [dev] 찾기 정보 저장 완료 -->
+            <p class="th-alert th-alert-success"
+               th:if="${recoveryUpdated}">
+                아이디·비밀번호 찾기 정보가 저장되었습니다.
+            </p>
+
+            <!-- [dev] 예전에 가입해서 찾기 정보가 없는 이메일 회원에게 안내 -->
+            <p class="th-my-notice"
+               th:if="${!profile.social and !profile.recoveryReady}">
+                아이디·비밀번호 찾기 정보가 아직 없어요.
+                아래 <a href="#recovery-edit"><b>아이디·비밀번호 찾기 정보</b></a>에서 등록해 주세요.
+            </p>
+
+            <!-- 내 정보 -->
+            <section id="my-info" class="th-my-section">
+
+                <h2>내 정보</h2>
+
+                <div class="th-my-profile-card">
+
+                    <img th:src="${profile.profileImage}"
+                         alt="프로필 사진"
+                         class="th-my-avatar">
+
+                    <div class="th-my-profile-details">
+
+                        <div class="th-my-name">
+                            <strong th:text="${profile.nickname}">
+                                닉네임
+                            </strong>
+
+                            <span class="th-my-role"
+                                  th:if="${profile.role == 'ADMIN'}">
+                                관리자
+                            </span>
+                        </div>
+
+                        <!-- 일반 회원은 이메일, 소셜 회원은 가입 경로 표시 -->
+                        <p th:unless="${profile.social}" th:text="${profile.email}">email</p>
+                        <p th:if="${profile.social}"
+                           th:text="${profile.providerLabel} + ' 계정으로 가입'">
+                            카카오 계정으로 가입
+                        </p>
+
+                        <!-- [dev] 이름 · 생년월일 · 성별 -->
+                        <small class="th-my-sub-info" th:if="${profile.name != null}">
+                            <span th:text="${profile.name}">홍길동</span>
+                            <span th:if="${profile.birthDate != null}"
+                                  th:text="' · ' + ${#temporals.format(profile.birthDate, 'yyyy.MM.dd')}"></span>
+                            <span th:if="${profile.genderLabel != null}"
+                                  th:text="' · ' + ${profile.genderLabel}"></span>
+                        </small>
+
+                        <small>
+                            가입일
+                            <span th:text="${#temporals.format(profile.createdAt, 'yyyy.MM.dd')}">
+                            </span>
+                        </small>
+
+                    </div>
+
+                    <a href="#profile-edit"
+                       class="th-btn th-btn-outline">
+                        프로필 수정
+                    </a>
+
+                </div>
+
+            </section>
+
+            <!-- 프로필 수정 -->
+            <section id="profile-edit" class="th-my-section">
+
+                <h2>프로필 수정</h2>
+                <p class="th-my-description">
+                    닉네임과 프로필 사진을 변경할 수 있습니다.
+                </p>
+
+                <form th:action="@{/mypage/profile}"
+                      th:object="${profileForm}"
+                      method="post"
+                      enctype="multipart/form-data">
+
+                    <p class="th-alert th-alert-error"
+                       th:if="${#fields.hasGlobalErrors()}"
+                       th:text="${#fields.globalErrors()[0]}">
+                    </p>
+
+                    <div class="th-profile-upload">
+
+                        <img id="preview"
+                             class="th-avatar th-avatar-lg"
+                             th:src="${profile.profileImage}"
+                             alt="프로필 미리보기">
+
+                        <label for="profileImage"
+                               class="th-btn th-btn-outline">
+                            프로필 사진 변경
+                        </label>
+
+                        <input type="file"
+                               id="profileImage"
+                               name="profileImage"
+                               class="th-file-hidden"
+                               accept="image/jpeg,image/png,image/gif,image/webp">
+
+                        <span class="th-muted">
+                            JPG, PNG, GIF, WEBP / 최대 5MB
+                        </span>
+
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('profileImage')}"
+                           th:errors="*{profileImage}">
+                        </p>
+
+                        <label class="th-my-checkbox"
+                               th:if="${profile.hasCustomImage}">
+
+                            <input type="checkbox"
+                                   name="removeImage"
+                                   value="true">
+
+                            사진 삭제하고 기본 이미지 사용
+                        </label>
+
+                    </div>
+
+                    <div class="th-field">
+
+                        <label class="th-label" for="nickname">
+                            닉네임
+                        </label>
+
+                        <div class="th-input-row">
+
+                            <input class="th-input"
+                                   type="text"
+                                   id="nickname"
+                                   th:field="*{nickname}"
+                                   required>
+
+                            <button type="button"
+                                    id="checkNicknameBtn"
+                                    class="th-btn th-btn-outline">
+                                중복 확인
+                            </button>
+
+                        </div>
+
+                        <p id="nicknameMsg"
+                           class="th-error-text"
+                           aria-live="polite"
+                           th:text="${#fields.hasErrors('nickname')
+                                ? #fields.errors('nickname')[0] : ''}">
+                        </p>
+
+                    </div>
+
+                    <div class="th-my-actions">
+                        <button type="submit" class="th-btn">
+                            변경사항 저장
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- 비밀번호 변경 (소셜 회원은 숨김) -->
+            <section id="password-edit" class="th-my-section"
+                     th:unless="${profile.social}">
+
+                <h2>비밀번호 변경</h2>
+                <p class="th-my-description">
+                    안전한 계정 관리를 위해 비밀번호를 변경하세요.
+                </p>
+
+                <form th:action="@{/mypage/password}"
+                      th:object="${passwordForm}"
+                      method="post">
+
+                    <p class="th-alert th-alert-error"
+                       th:if="${#fields.hasGlobalErrors()}"
+                       th:text="${#fields.globalErrors()[0]}">
+                    </p>
+
+                    <div class="th-field">
+                        <label class="th-label" for="currentPassword">
+                            현재 비밀번호
+                        </label>
+                        <input class="th-input"
+                               type="password"
+                               id="currentPassword"
+                               th:field="*{currentPassword}"
+                               placeholder="현재 비밀번호를 입력해 주세요."
+                               autocomplete="current-password"
+                               required>
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('currentPassword')}"
+                           th:errors="*{currentPassword}">
+                        </p>
+                    </div>
+
+                    <div class="th-field">
+                        <label class="th-label" for="newPassword">
+                            새 비밀번호
+                        </label>
+                        <input class="th-input"
+                               type="password"
+                               id="newPassword"
+                               th:field="*{newPassword}"
+                               placeholder="영문+숫자 8~20자"
+                               autocomplete="new-password"
+                               required>
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('newPassword')}"
+                           th:errors="*{newPassword}">
+                        </p>
+                    </div>
+
+                    <div class="th-field">
+                        <label class="th-label" for="newPasswordConfirm">
+                            새 비밀번호 확인
+                        </label>
+                        <input class="th-input"
+                               type="password"
+                               id="newPasswordConfirm"
+                               th:field="*{newPasswordConfirm}"
+                               placeholder="새 비밀번호를 다시 입력해 주세요."
+                               autocomplete="new-password"
+                               required>
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('newPasswordConfirm')}"
+                           th:errors="*{newPasswordConfirm}">
+                        </p>
+                    </div>
+
+                    <div class="th-my-actions">
+                        <button type="submit" class="th-btn">
+                            비밀번호 변경
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- [dev] 아이디·비밀번호 찾기 정보 (이메일 가입 회원만) -->
+            <section id="recovery-edit" class="th-my-section"
+                     th:unless="${profile.social}">
+
+                <h2>아이디·비밀번호 찾기 정보</h2>
+                <p class="th-my-description">
+                    아이디나 비밀번호를 잊었을 때 본인 확인에 사용됩니다.
+                </p>
+                <p class="th-muted" th:if="${profile.securityQuestionLabel != null}">
+                    현재 보안 질문: <span th:text="${profile.securityQuestionLabel}"></span>
+                </p>
+
+                <form th:action="@{/mypage/recovery-info}"
+                      th:object="${recoveryForm}"
+                      method="post">
+
+                    <p class="th-alert th-alert-error"
+                       th:if="${#fields.hasGlobalErrors()}"
+                       th:text="${#fields.globalErrors()[0]}">
+                    </p>
+
+                    <div class="th-field">
+                        <label class="th-label" for="recoveryName">이름 (실명)</label>
+                        <input class="th-input" type="text" id="recoveryName"
+                               th:field="*{name}" required>
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('name')}"
+                           th:errors="*{name}"></p>
+                    </div>
+
+                    <div class="th-field">
+                        <label class="th-label" for="recoveryBirthDate">생년월일</label>
+                        <input class="th-input" type="date" id="recoveryBirthDate"
+                               th:field="*{birthDate}" min="1900-01-01" required>
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('birthDate')}"
+                           th:errors="*{birthDate}"></p>
+                    </div>
+
+                    <div class="th-field">
+                        <span class="th-label">성별</span>
+                        <div class="radio-row">
+                            <label th:each="g : ${genders}">
+                                <input type="radio" th:field="*{gender}" th:value="${g}" required>
+                                <span th:text="${g.label}">남</span>
+                            </label>
+                        </div>
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('gender')}"
+                           th:errors="*{gender}"></p>
+                    </div>
+
+                    <div class="th-field">
+                        <label class="th-label" for="recoveryQuestion">보안 질문</label>
+                        <select class="th-input" id="recoveryQuestion"
+                                th:field="*{securityQuestion}" required>
+                            <option value="">질문을 골라 주세요</option>
+                            <option th:each="q : ${securityQuestions}"
+                                    th:value="${q}" th:text="${q.label}">나의 보물 1호는?</option>
+                        </select>
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('securityQuestion')}"
+                           th:errors="*{securityQuestion}"></p>
+                    </div>
+
+                    <div class="th-field">
+                        <label class="th-label" for="recoveryAnswer">보안 질문 답 (새로 입력)</label>
+                        <input class="th-input" type="text" id="recoveryAnswer"
+                               th:field="*{securityAnswer}" maxlength="50"
+                               autocomplete="off" required>
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('securityAnswer')}"
+                           th:errors="*{securityAnswer}"></p>
+                    </div>
+
+                    <div class="th-field">
+                        <label class="th-label" for="recoveryCurrentPassword">현재 비밀번호 확인</label>
+                        <input class="th-input" type="password" id="recoveryCurrentPassword"
+                               th:field="*{currentPassword}"
+                               placeholder="현재 비밀번호를 입력해 주세요."
+                               autocomplete="current-password" required>
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('currentPassword')}"
+                           th:errors="*{currentPassword}"></p>
+                    </div>
+
+                    <div class="th-my-actions">
+                        <button type="submit" class="th-btn">저장</button>
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- 회원 탈퇴 -->
+            <section id="withdraw"
+                     class="th-my-section th-my-danger"
+                     th:if="${profile.role != 'ADMIN'}">
+
+                <h2>회원 탈퇴</h2>
+
+                <div class="th-my-warning">
+                    탈퇴하면 회원 정보와 프로필 사진이 삭제되며
+                    되돌릴 수 없습니다.
+                </div>
+
+                <form th:action="@{/mypage/withdraw}"
+                      th:object="${withdrawForm}"
+                      method="post"
+                      id="withdrawForm">
+
+                    <p class="th-alert th-alert-error"
+                       th:if="${#fields.hasGlobalErrors()}"
+                       th:text="${#fields.globalErrors()[0]}">
+                    </p>
+
+                    <!-- 소셜 회원은 비밀번호가 없어서 입력칸 숨김 -->
+                    <div class="th-field" th:unless="${profile.social}">
+                        <label class="th-label" for="withdrawPassword">
+                            비밀번호 확인
+                        </label>
+                        <input class="th-input"
+                               type="password"
+                               th:field="*{password}"
+                               id="withdrawPassword"
+                               placeholder="현재 비밀번호를 입력해 주세요."
+                               autocomplete="current-password"
+                               required>
+                        <p class="th-error-text"
+                           th:if="${#fields.hasErrors('password')}"
+                           th:errors="*{password}">
+                        </p>
+                    </div>
+
+                    <label class="th-my-checkbox">
+                        <input type="checkbox" th:field="*{agree}">
+                        위 내용을 확인했습니다.
+                    </label>
+
+                    <p class="th-error-text"
+                       th:if="${#fields.hasErrors('agree')}"
+                       th:errors="*{agree}">
+                    </p>
+
+                    <div class="th-my-actions">
+                        <button type="submit"
+                                class="th-my-danger-btn">
+                            회원 탈퇴
+                        </button>
+                    </div>
+
+                </form>
+
+            </section>
+
         </div>
-        <!-- 로그아웃: 보안(CSRF) 때문에 링크가 아니라 POST 폼으로 보내야 해요 -->
-        <form class="logout" th:action="@{/logout}" method="post">
-            <button type="submit">로그아웃</button>
-        </form>
-    </section>
 
-    <!-- 프로필 수정 -->
-    <section>
-        <h2>프로필 수정</h2>
-        <form th:action="@{/mypage/profile}" th:object="${profileForm}" method="post" enctype="multipart/form-data">
-            <p class="error" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></p>
+    </div>
 
-            <label for="nickname">닉네임</label>
-            <div class="row">
-                <input type="text" id="nickname" th:field="*{nickname}" required>
-                <button type="button" id="checkNicknameBtn">중복확인</button>
-            </div>
-            <p id="nicknameMsg" class="error" th:if="${#fields.hasErrors('nickname')}" th:errors="*{nickname}"></p>
-            <p id="nicknameMsg" th:unless="${#fields.hasErrors('nickname')}"></p>
-
-            <label for="profileImage">프로필 사진</label>
-            <img id="preview" th:src="${profile.profileImage}" alt="미리보기">
-            <input type="file" id="profileImage" name="profileImage" accept="image/jpeg,image/png,image/gif,image/webp">
-            <p class="error" th:if="${#fields.hasErrors('profileImage')}" th:errors="*{profileImage}"></p>
-            <label th:if="${profile.hasCustomImage}" style="font-weight: normal">
-                <input type="checkbox" name="removeImage" value="true"> 사진 삭제하고 기본 이미지 사용
-            </label>
-
-            <button type="submit">저장</button>
-        </form>
-    </section>
-
-    <!-- 비밀번호 변경 (소셜 회원은 비밀번호가 없어서 숨김) -->
-    <section th:unless="${profile.social}">
-        <h2>비밀번호 변경</h2>
-        <form th:action="@{/mypage/password}" th:object="${passwordForm}" method="post">
-            <label for="currentPassword">현재 비밀번호</label>
-            <input type="password" id="currentPassword" th:field="*{currentPassword}" required>
-            <p class="error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></p>
-
-            <label for="newPassword">새 비밀번호</label>
-            <input type="password" id="newPassword" th:field="*{newPassword}" placeholder="영문+숫자 8~20자" required>
-            <p class="error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}"></p>
-
-            <label for="newPasswordConfirm">새 비밀번호 확인</label>
-            <input type="password" id="newPasswordConfirm" th:field="*{newPasswordConfirm}" required>
-            <p class="error" th:if="${#fields.hasErrors('newPasswordConfirm')}" th:errors="*{newPasswordConfirm}"></p>
-
-            <button type="submit">비밀번호 변경</button>
-        </form>
-    </section>
-
-    <!-- 아이디·비밀번호 찾기 정보 (이메일 가입 회원만) -->
-    <section th:unless="${profile.social}">
-        <h2>아이디·비밀번호 찾기 정보</h2>
-        <p class="hint" th:if="${profile.securityQuestionLabel != null}">
-            현재 보안 질문: <span th:text="${profile.securityQuestionLabel}"></span>
-        </p>
-        <form th:action="@{/mypage/recovery-info}" th:object="${recoveryForm}" method="post">
-            <p class="error" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></p>
-
-            <label for="recoveryName">이름 (실명)</label>
-            <input type="text" id="recoveryName" th:field="*{name}" required>
-            <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
-
-            <label for="recoveryBirthDate">생년월일</label>
-            <input type="date" id="recoveryBirthDate" th:field="*{birthDate}" min="1900-01-01" required>
-            <p class="error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></p>
-
-            <label>성별</label>
-            <div class="radio-row">
-                <label th:each="g : ${genders}">
-                    <input type="radio" th:field="*{gender}" th:value="${g}" required> <span th:text="${g.label}">남</span>
-                </label>
-            </div>
-            <p class="error" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></p>
-
-            <label for="recoveryQuestion">보안 질문</label>
-            <select id="recoveryQuestion" th:field="*{securityQuestion}" required>
-                <option value="">질문을 골라 주세요</option>
-                <option th:each="q : ${securityQuestions}" th:value="${q}" th:text="${q.label}">나의 보물 1호는?</option>
-            </select>
-            <p class="error" th:if="${#fields.hasErrors('securityQuestion')}" th:errors="*{securityQuestion}"></p>
-
-            <label for="recoveryAnswer">보안 질문 답 (새로 입력)</label>
-            <input type="text" id="recoveryAnswer" th:field="*{securityAnswer}" maxlength="50" autocomplete="off" required>
-            <p class="error" th:if="${#fields.hasErrors('securityAnswer')}" th:errors="*{securityAnswer}"></p>
-
-            <label for="recoveryCurrentPassword">현재 비밀번호 확인</label>
-            <input type="password" id="recoveryCurrentPassword" th:field="*{currentPassword}" required>
-            <p class="error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></p>
-
-            <button type="submit">저장</button>
-        </form>
-    </section>
-
-    <!-- 회원 탈퇴 (관리자는 숨김) -->
-    <section class="danger" th:if="${profile.role != 'ADMIN'}">
-        <h2>회원 탈퇴</h2>
-        <form th:action="@{/mypage/withdraw}" th:object="${withdrawForm}" method="post"
-              onsubmit="return confirm('정말 탈퇴하시겠어요? 되돌릴 수 없습니다.');">
-            <p class="error" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></p>
-            <p>탈퇴하면 회원 정보와 프로필 사진이 삭제되며 되돌릴 수 없습니다.</p>
-
-            <th:block th:unless="${profile.social}">
-                <label for="withdrawPassword">비밀번호 확인</label>
-                <input type="password" id="withdrawPassword" th:field="*{password}" required>
-                <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
-            </th:block>
-
-            <label style="font-weight: normal">
-                <input type="checkbox" th:field="*{agree}"> 위 내용을 확인했습니다.
-            </label>
-            <p class="error" th:if="${#fields.hasErrors('agree')}" th:errors="*{agree}"></p>
-
-            <button type="submit">탈퇴하기</button>
-        </form>
-    </section>
 </main>
 
-<script th:inline="javascript">
-    const originalImage = /*[[${profile.profileImage}]]*/ '/images/default-profile.png';
-    document.getElementById('checkNicknameBtn').addEventListener('click', async () => {
-        const v = document.getElementById('nickname').value;
-        const msg = document.getElementById('nicknameMsg');
-        const body = await (await fetch('/api/members/check-nickname?nickname=' + encodeURIComponent(v))).json();
-        msg.textContent = body.data ? body.data.message : body.message;
-        msg.className = body.data && body.data.available ? 'ok' : 'error';
-    });
-    document.getElementById('profileImage').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        document.getElementById('preview').src = file ? URL.createObjectURL(file) : originalImage;
-    });
+<!-- 회원 탈퇴 확인 팝업 -->
+<dialog id="withdrawModal"
+        class="th-login-modal th-withdraw-modal"
+        aria-labelledby="withdrawModalTitle">
+
+    <div class="th-login-modal-icon">!</div>
+
+    <h2 id="withdrawModalTitle">회원 탈퇴 확인</h2>
+
+    <p>
+        정말 탈퇴하시겠습니까?<br>
+        삭제된 회원정보는 복구할 수 없습니다.
+    </p>
+
+    <div class="th-modal-actions">
+        <button type="button"
+                class="th-btn th-btn-outline"
+                id="cancelWithdrawBtn">
+            취소
+        </button>
+        <button type="button"
+                class="th-modal-danger-btn"
+                id="confirmWithdrawBtn">
+            탈퇴하기
+        </button>
+    </div>
+
+</dialog>
+
+<script>
+    const withdrawForm = document.getElementById('withdrawForm');
+    const withdrawModal = document.getElementById('withdrawModal');
+    let withdrawConfirmed = false;
+
+    if (withdrawForm && withdrawModal) {
+        withdrawForm.addEventListener('submit', (e) => {
+            if (!withdrawConfirmed) {
+                e.preventDefault();
+                withdrawModal.showModal();
+            }
+            withdrawConfirmed = false;
+        });
+
+        document.getElementById('cancelWithdrawBtn')
+            .addEventListener('click', () => withdrawModal.close());
+
+        document.getElementById('confirmWithdrawBtn')
+            .addEventListener('click', () => {
+                withdrawModal.close();
+                withdrawConfirmed = true;
+                withdrawForm.requestSubmit();
+            });
+    }
 </script>
+
+<script th:inline="javascript">
+
+    const originalImage =
+        /*[[${profile.profileImage}]]*/ '/images/default-profile.png';
+
+    const defaultImage =
+        /*[[@{/images/default-profile.png}]]*/ '/images/default-profile.png';
+
+    // 닉네임 중복 확인
+    document.getElementById('checkNicknameBtn')
+        .addEventListener('click', async () => {
+            const v = document.getElementById('nickname').value;
+            const msg = document.getElementById('nicknameMsg');
+
+            if (!v.trim()) {
+                msg.textContent = '닉네임을 입력해 주세요.';
+                msg.className = 'th-error-text';
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    '/api/members/check-nickname?nickname=' + encodeURIComponent(v)
+                );
+                const body = await response.json();
+
+                msg.textContent = body.data ? body.data.message : body.message;
+                msg.className = body.data && body.data.available
+                    ? 'th-success-text'
+                    : 'th-error-text';
+            } catch (error) {
+                msg.textContent = '확인 중 오류가 발생했습니다.';
+                msg.className = 'th-error-text';
+            }
+        });
+
+    // 닉네임 변경 시 확인 메시지 초기화
+    document.getElementById('nickname')
+        .addEventListener('input', () => {
+            document.getElementById('nicknameMsg').textContent = '';
+        });
+
+    // 프로필 사진 미리보기
+    const imageInput = document.getElementById('profileImage');
+    const preview = document.getElementById('preview');
+    const removeImage = document.querySelector('[name="removeImage"]');
+    let previewUrl = null;
+
+    imageInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = file ? URL.createObjectURL(file) : null;
+        if (file && removeImage) removeImage.checked = false;
+        preview.src = previewUrl ||
+            (removeImage && removeImage.checked ? defaultImage : originalImage);
+    });
+
+    // 기본 프로필 사진 사용
+    if (removeImage) {
+        removeImage.addEventListener('change', () => {
+            if (removeImage.checked) {
+                imageInput.value = '';
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                    previewUrl = null;
+                }
+                preview.src = defaultImage;
+            } else {
+                preview.src = previewUrl || originalImage;
+            }
+        });
+    }
+
+    // 사이드 메뉴 선택 표시
+    const menuLinks = document.querySelectorAll('.th-my-nav a[href^="#"]');
+    menuLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            menuLinks.forEach(item => item.classList.remove('active'));
+            link.classList.add('active');
+        });
+    });
+
+</script>
+
 </body>
 </html>
