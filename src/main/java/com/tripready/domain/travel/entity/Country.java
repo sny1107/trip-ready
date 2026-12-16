@@ -68,6 +68,13 @@ public class Country {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    // ▼ 여행지역 경보 관련 코드
+    @Column(name = "travel_alert_remark", length = 500)
+    private String travelAlertRemark;         // 경보 적용 지역/비고 (예: 전 지역 안전, 일부 지역 등)
+
+    @Column(name = "dang_map_url", length = 500)
+    private String dangMapUrl;                // 외교부 위험지도 이미지 URL (선택 표시용)
+
     /**
      * 외교부 입국허가요건 API 데이터로 비자 관련 필드만 최신화
      * (이미 관리자가 입력해 둔 entryRequirements가 있다면 덮어쓰지 않고 유지)
@@ -90,6 +97,24 @@ public class Country {
         if (this.passportValidityMonths == null) {
             this.passportValidityMonths = 6;
         }
+        this.updatedAt = LocalDateTime.now();
+    }
+
+
+    /**
+     * 외교부 여행경보 API 데이터로 여행경보 관련 필드만 최신화
+     */
+    public void updateTravelAlert(String countryName, String countryEngName,
+                                  String travelAlertLevel, String travelAlertRemark, String dangMapUrl) {
+        if ((this.countryName == null || this.countryName.isBlank()) && countryName != null) {
+            this.countryName = countryName;
+        }
+        if ((this.countryEngName == null || this.countryEngName.isBlank()) && countryEngName != null) {
+            this.countryEngName = countryEngName;
+        }
+        this.travelAlertLevel = travelAlertLevel;
+        this.travelAlertRemark = travelAlertRemark;
+        this.dangMapUrl = dangMapUrl;
         this.updatedAt = LocalDateTime.now();
     }
 }
