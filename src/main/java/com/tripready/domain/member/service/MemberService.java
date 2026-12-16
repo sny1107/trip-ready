@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.time.LocalDateTime;
 import java.util.Locale;
 
 @Service
@@ -54,6 +55,7 @@ public class MemberService {
                 .nickname(nickname)
                 .profileImage(imageUrl)
                 .role(Role.USER)
+                .termsAgreedAt(LocalDateTime.now())   // SignupRequest 에서 동의 여부는 이미 검사됨
                 .build();
         try {
             return userRepository.saveAndFlush(user).getId();
@@ -118,6 +120,9 @@ public class MemberService {
     @Transactional
     public User changePassword(Long userId, PasswordChangeRequest request) {
         User user = getUser(userId);
+        if (user.isSocial()) {
+            throw new CustomException(ErrorCode.SOCIAL_NO_PASSWORD);
+        }
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
             throw new CustomException(ErrorCode.WRONG_CURRENT_PASSWORD);
         }
@@ -142,8 +147,12 @@ public class MemberService {
         if (user.getRole() == Role.ADMIN) {
             throw new CustomException(ErrorCode.ADMIN_CANNOT_WITHDRAW);
         }
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new CustomException(ErrorCode.WRONG_CURRENT_PASSWORD);
+        // 이메일 가입 회원만 비밀번호 확인 (소셜 회원은 비밀번호가 없음)
+        if (!user.isSocial()) {
+            String pw = request.getPassword();
+            if (pw == null || pw.isBlank() || !passwordEncoder.matches(pw, user.getPassword())) {
+                throw new CustomException(ErrorCode.WRONG_CURRENT_PASSWORD);
+            }
         }
         String image = user.getProfileImage();
         userRepository.delete(user);

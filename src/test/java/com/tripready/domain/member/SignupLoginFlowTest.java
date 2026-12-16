@@ -168,7 +168,8 @@ class SignupLoginFlowTest {
         String boundary = "----trip" + UUID.randomUUID();
         ByteArrayOutputStream body = new ByteArrayOutputStream();
         Map<String, String> fields = Map.of("_csrf", csrf, "email", email, "password", pw,
-                "passwordConfirm", pw2, "nickname", nickname);
+                "passwordConfirm", pw2, "nickname", nickname,
+                "agreeTerms", "true", "agreePrivacy", "true");
         for (var f : fields.entrySet()) {
             body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + f.getKey()
                     + "\"\r\n\r\n" + f.getValue() + "\r\n").getBytes(StandardCharsets.UTF_8));

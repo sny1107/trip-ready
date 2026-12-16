@@ -1,5 +1,6 @@
 package com.tripready.domain.member.repository;
 
+import com.tripready.domain.member.entity.AuthProvider;
 import com.tripready.domain.member.entity.Role;
 import com.tripready.domain.member.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,4 +16,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByNickname(String nickname);
 
     boolean existsByRole(Role role);
+
+    Optional<User> findByProviderAndProviderId(AuthProvider provider, String providerId);
 }

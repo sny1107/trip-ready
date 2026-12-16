@@ -1,12 +1,19 @@
 package com.tripready.global.config;
 
+import com.tripready.domain.member.service.CustomOAuth2UserService;
+import com.tripready.domain.member.service.CustomUserDetailsService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.web.SecurityFilterChain;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 /**
  * 로그인·권한 설정.
@@ -20,7 +27,11 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   CustomUserDetailsService userDetailsService,
+                                                   CustomOAuth2UserService oauth2UserService,
+                                                   @Value("${app.remember-me.key:trip-ready-remember-me}") String rememberMeKey)
+            throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
@@ -36,11 +47,32 @@ public class SecurityConfig {
                         .failureUrl("/login?error")
                         .permitAll()
                 )
+                // 소셜 로그인 (구글·네이버·카카오): 버튼 주소 /oauth2/authorization/{google|naver|kakao}
+                .oauth2Login(oauth -> oauth
+                        .loginPage("/login")
+                        .userInfoEndpoint(info -> info.userService(oauth2UserService))
+                        .defaultSuccessUrl("/")
+                        .failureHandler((request, response, exception) -> {
+                            String code = exception instanceof OAuth2AuthenticationException e
+                                    ? e.getError().getErrorCode() : "failed";
+                            response.sendRedirect(request.getContextPath() + "/login?social_error="
+                                    + URLEncoder.encode(code, StandardCharsets.UTF_8));
+                        })
+                )
+                // 로그인 상태 유지: 로그인 폼의 체크박스 name="remember-me" 가 체크되면 14일 동안 자동 로그인
+                // (비밀번호를 바꾸면 기존 자동 로그인은 풀립니다)
+                .rememberMe(remember -> remember
+                        .key(rememberMeKey)
+                        .rememberMeParameter("remember-me")
+                        .rememberMeCookieName("remember-me")
+                        .tokenValiditySeconds(60 * 60 * 24 * 14)
+                        .userDetailsService(userDetailsService)
+                )
                 .logout(logout -> logout
                         .logoutUrl("/logout")             // POST /logout
                         .logoutSuccessUrl("/")
                         .invalidateHttpSession(true)
-                        .deleteCookies("JSESSIONID")
+                        .deleteCookies("JSESSIONID", "remember-me")
                 );
         // CSRF 보호는 켜 둡니다. th:action 을 쓴 폼에는 토큰이 자동으로 들어갑니다.
         // JS fetch 로 POST/PUT/DELETE 할 때는 <meta name="_csrf"> 값을 헤더에 넣어 주세요.

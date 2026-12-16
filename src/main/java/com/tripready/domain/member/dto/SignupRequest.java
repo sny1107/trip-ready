@@ -1,5 +1,6 @@
 package com.tripready.domain.member.dto;
 
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
@@ -36,4 +37,12 @@ public class SignupRequest {
 
     /** 선택 항목: 올리지 않으면 기본 이미지 */
     private MultipartFile profileImage;
+
+    /** 필수: 이용약관 동의 */
+    @AssertTrue(message = "이용약관에 동의해 주세요.")
+    private boolean agreeTerms;
+
+    /** 필수: 개인정보 수집·이용 동의 */
+    @AssertTrue(message = "개인정보 수집·이용에 동의해 주세요.")
+    private boolean agreePrivacy;
 }
