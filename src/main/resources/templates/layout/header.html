@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
@@ -21,13 +22,34 @@
 
         <nav class="header-nav" aria-label="주요 메뉴">
             <a th:href="@{/notice}" href="/notice" class="nav-link">공지사항</a>
-            <span class="nav-divider" aria-hidden="true"></span>
-            <a th:href="@{/member/mypage}" href="/member/mypage" class="nav-link">마이페이지</a>
-            <span class="nav-divider" aria-hidden="true"></span>
-            <a th:href="@{/admin}" href="/admin" class="nav-link">관리자 페이지</a>
-            <span class="nav-divider" aria-hidden="true"></span>
-            <!-- [DUMMY DATA - 추후 로그인 세션 연동 시 사용자명/로그인 상태 동적 처리] -->
-            <a th:href="@{/member/logout}" href="/member/logout" class="nav-link nav-link--user">로그아웃 (여행가님)</a>
+
+            <!-- 비로그인 -->
+            <th:block sec:authorize="isAnonymous()">
+                <span class="nav-divider" aria-hidden="true"></span>
+                <a th:href="@{/login}" href="/login" class="nav-link">로그인</a>
+                <span class="nav-divider" aria-hidden="true"></span>
+                <a th:href="@{/signup}" href="/signup" class="nav-link">회원가입</a>
+            </th:block>
+
+            <!-- 로그인 -->
+            <th:block sec:authorize="isAuthenticated()">
+                <span class="nav-divider" aria-hidden="true"></span>
+                <a th:href="@{/mypage}" href="/mypage" class="nav-link">마이페이지</a>
+
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <span class="nav-divider" aria-hidden="true"></span>
+                    <a th:href="@{/admin}" href="/admin" class="nav-link">관리자 페이지</a>
+                </th:block>
+
+                <span class="nav-divider" aria-hidden="true"></span>
+                <span class="nav-link nav-link--user" style="display:inline-flex; align-items:center; gap:6px;">
+                    <img th:src="${#authentication.principal.profileImage}" alt="프로필"
+                         style="width:26px; height:26px; border-radius:50%; object-fit:cover;">
+                    <span sec:authentication="principal.nickname">닉네임</span>님
+                </span>
+
+                <!--/* 로그아웃 버튼은 마이페이지 안에 있어요 (이 주석은 화면에 출력되지 않음) */-->
+            </th:block>
         </nav>
     </div>
 </header>

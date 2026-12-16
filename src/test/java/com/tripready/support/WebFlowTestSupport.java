@@ -1,0 +1,128 @@
+package com.tripready.support;
+
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.ActiveProfiles;
+
+import java.io.ByteArrayOutputStream;
+import java.net.CookieManager;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 실제 서버(Tomcat)를 띄우고, 쿠키를 기억하는 "가짜 브라우저"로 화면 흐름을 테스트하는 공통 도우미.
+ * DB는 테스트용 메모리 DB(H2)라서 팀 공용 DB를 건드리지 않습니다.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
+public abstract class WebFlowTestSupport {
+
+    /** 가장 작은 정상 PNG (1x1) */
+    protected static final byte[] PNG_1PX = Base64.getDecoder().decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==");
+
+    /** 가장 작은 정상 GIF (1x1) */
+    protected static final byte[] GIF_1PX = Base64.getDecoder().decode(
+            "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+
+    @LocalServerPort
+    protected int port;
+
+    protected HttpClient browser;
+
+    public record Upload(String filename, String contentType, byte[] bytes) {}
+
+    protected void newBrowser() {
+        browser = HttpClient.newBuilder()
+                .cookieHandler(new CookieManager())
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build();
+    }
+
+    protected HttpResponse<String> signup(String email, String pw, String nickname, Upload file) throws Exception {
+        Map<String, String> fields = new LinkedHashMap<>();
+        fields.put("email", email);
+        fields.put("password", pw);
+        fields.put("passwordConfirm", pw);
+        fields.put("nickname", nickname);
+        return multipart("/signup", "/signup", fields, "profileImage", file);
+    }
+
+    protected HttpResponse<String> login(String email, String password) throws Exception {
+        return postForm("/login", Map.of("email", email, "password", password), csrfFrom("/login"));
+    }
+
+    /** csrfPage 에서 CSRF 토큰을 꺼낸 뒤 multipart 로 POST */
+    protected HttpResponse<String> multipart(String path, String csrfPage, Map<String, String> fields,
+                                             String fileField, Upload file) throws Exception {
+        String csrf = csrfFrom(csrfPage);
+        String boundary = "----trip" + UUID.randomUUID();
+        ByteArrayOutputStream body = new ByteArrayOutputStream();
+        Map<String, String> all = new LinkedHashMap<>();
+        all.put("_csrf", csrf);
+        all.putAll(fields);
+        for (var f : all.entrySet()) {
+            body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + f.getKey()
+                    + "\"\r\n\r\n" + f.getValue() + "\r\n").getBytes(StandardCharsets.UTF_8));
+        }
+        if (file != null) {
+            body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + fileField + "\"; filename=\""
+                    + file.filename() + "\"\r\nContent-Type: " + file.contentType() + "\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+            body.write(file.bytes());
+            body.write("\r\n".getBytes(StandardCharsets.UTF_8));
+        }
+        body.write(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+        return browser.send(HttpRequest.newBuilder(uri(path))
+                        .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                        .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray())).build(),
+                HttpResponse.BodyHandlers.ofString());
+    }
+
+    protected HttpResponse<String> postForm(String path, Map<String, String> form, String csrf) throws Exception {
+        StringBuilder sb = new StringBuilder("_csrf=").append(enc(csrf));
+        form.forEach((k, v) -> sb.append('&').append(k).append('=').append(enc(v)));
+        return browser.send(HttpRequest.newBuilder(uri(path))
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .POST(HttpRequest.BodyPublishers.ofString(sb.toString())).build(),
+                HttpResponse.BodyHandlers.ofString());
+    }
+
+    protected HttpResponse<String> get(String path) throws Exception {
+        return browser.send(HttpRequest.newBuilder(uri(path)).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    protected HttpResponse<byte[]> getBytes(String path) throws Exception {
+        return browser.send(HttpRequest.newBuilder(uri(path)).build(), HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    protected String location(HttpResponse<?> res) {
+        return res.headers().firstValue("Location").orElse("");
+    }
+
+    protected String csrfFrom(String page) throws Exception {
+        String html = get(page).body();
+        Matcher m = Pattern.compile("name=\"_csrf\" value=\"([^\"]+)\"").matcher(html);
+        if (m.find()) return m.group(1);
+        m = Pattern.compile("<meta name=\"_csrf\" content=\"([^\"]+)\"").matcher(html);
+        if (m.find()) return m.group(1);
+        throw new IllegalStateException("CSRF 토큰 없음: " + page);
+    }
+
+    protected URI uri(String path) {
+        return URI.create("http://localhost:" + port + path);
+    }
+
+    protected static String enc(String s) {
+        return URLEncoder.encode(s, StandardCharsets.UTF_8);
+    }
+}
