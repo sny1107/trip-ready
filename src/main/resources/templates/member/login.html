@@ -3,13 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <title>로그인 | 트립레디</title>
-    <!-- 디자인은 D 담당: form action, input name(email, password)만 유지해 주세요 -->
+    <!-- 디자인은 프론트 담당: form action, input name(email, password, remember-me)만 유지해 주세요 -->
     <style>
         body { font-family: sans-serif; max-width: 380px; margin: 60px auto; }
         label { display: block; margin-top: 14px; font-weight: bold; }
         input { width: 100%; padding: 8px; box-sizing: border-box; }
         .error { color: #d33; } .ok { color: #2a7; }
-        button { margin-top: 20px; width: 100%; padding: 10px; }
+        .pw-wrap { position: relative; } .pw-wrap input { padding-right: 40px; }
+        .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+                     border: none; background: none; cursor: pointer; font-size: 16px; }
+        label.remember { display: flex; align-items: center; gap: 6px; font-weight: normal; }
+        label.remember input { width: auto; }
+        button[type=submit] { margin-top: 20px; width: 100%; padding: 10px; }
+        .divider { text-align: center; color: #999; margin: 24px 0 12px; font-size: 13px; }
+        .social a { display: block; text-align: center; padding: 10px; margin-top: 8px; border-radius: 6px;
+                    text-decoration: none; font-weight: bold; }
+        .social .google { border: 1px solid #ddd; color: #333; background: #fff; }
+        .social .naver { background: #03c75a; color: #fff; }
+        .social .kakao { background: #fee500; color: #191919; }
+        .social-note { color: #888; font-size: 12px; text-align: center; margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -17,16 +29,48 @@
 
 <p class="ok" th:if="${signupSuccess}">회원가입이 완료되었습니다. 로그인해 주세요.</p>
 <p class="error" th:if="${param.error}">이메일 또는 비밀번호가 올바르지 않습니다.</p>
+<p class="error" th:if="${param.social_error != null and param.social_error[0] == 'email_taken'}">
+    이미 같은 이메일로 가입된 계정이 있어요. 처음 가입한 방법으로 로그인해 주세요.</p>
+<p class="error" th:if="${param.social_error != null and param.social_error[0] != 'email_taken'}">
+    소셜 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.</p>
 
 <form th:action="@{/login}" method="post">
     <label for="email">이메일</label>
     <input type="email" id="email" name="email" required autofocus>
 
     <label for="password">비밀번호</label>
-    <input type="password" id="password" name="password" required>
+    <div class="pw-wrap">
+        <input type="password" id="password" name="password" required>
+        <button type="button" class="pw-toggle" data-target="password" aria-label="비밀번호 보기">👁</button>
+    </div>
+
+    <!-- 체크하면 브라우저를 껐다 켜도 14일 동안 로그인 유지 -->
+    <label class="remember"><input type="checkbox" name="remember-me"> 로그인 상태 유지</label>
 
     <button type="submit">로그인</button>
 </form>
+<!-- 소셜 로그인: 처음이면 자동 가입, 다음부터는 바로 로그인 -->
+<p class="divider">또는</p>
+<div class="social">
+    <a class="kakao" th:href="@{/oauth2/authorization/kakao}">카카오로 시작하기</a>
+    <a class="naver" th:href="@{/oauth2/authorization/naver}">네이버로 시작하기</a>
+    <a class="google" th:href="@{/oauth2/authorization/google}">구글로 시작하기</a>
+</div>
+<p class="social-note">소셜 계정으로 처음 시작하면 이용약관과 개인정보 수집·이용에 동의한 것으로 봅니다.</p>
+
 <p>아직 회원이 아니신가요? <a th:href="@{/signup}">회원가입</a></p>
+
+<script>
+    // 비밀번호 보기 👁
+    document.querySelectorAll('.pw-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            const visible = input.type === 'text';
+            input.type = visible ? 'password' : 'text';
+            btn.textContent = visible ? '👁' : '🙈';
+            btn.setAttribute('aria-label', visible ? '비밀번호 보기' : '비밀번호 숨기기');
+        });
+    });
+</script>
 </body>
 </html>

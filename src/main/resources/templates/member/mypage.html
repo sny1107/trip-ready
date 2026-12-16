@@ -36,7 +36,8 @@
         <div>
             <strong th:text="${profile.nickname}">닉네임</strong>
             <span th:if="${profile.role == 'ADMIN'}">(관리자)</span><br>
-            <span th:text="${profile.email}">email</span><br>
+            <span th:unless="${profile.social}" th:text="${profile.email}">email</span>
+            <span th:if="${profile.social}" th:text="${profile.providerLabel} + ' 계정으로 가입'">카카오 계정으로 가입</span><br>
             <small>가입일 <span th:text="${#temporals.format(profile.createdAt, 'yyyy.MM.dd')}"></span></small>
         </div>
         <!-- 로그아웃: 보안(CSRF) 때문에 링크가 아니라 POST 폼으로 보내야 해요 -->
@@ -71,8 +72,8 @@
         </form>
     </section>
 
-    <!-- 비밀번호 변경 -->
-    <section>
+    <!-- 비밀번호 변경 (소셜 회원은 비밀번호가 없어서 숨김) -->
+    <section th:unless="${profile.social}">
         <h2>비밀번호 변경</h2>
         <form th:action="@{/mypage/password}" th:object="${passwordForm}" method="post">
             <label for="currentPassword">현재 비밀번호</label>
@@ -99,9 +100,11 @@
             <p class="error" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></p>
             <p>탈퇴하면 회원 정보와 프로필 사진이 삭제되며 되돌릴 수 없습니다.</p>
 
-            <label for="withdrawPassword">비밀번호 확인</label>
-            <input type="password" id="withdrawPassword" th:field="*{password}" required>
-            <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            <th:block th:unless="${profile.social}">
+                <label for="withdrawPassword">비밀번호 확인</label>
+                <input type="password" id="withdrawPassword" th:field="*{password}" required>
+                <p class="error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            </th:block>
 
             <label style="font-weight: normal">
                 <input type="checkbox" th:field="*{agree}"> 위 내용을 확인했습니다.
