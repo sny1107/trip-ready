@@ -11,6 +11,10 @@
         .mypage .card { display: flex; gap: 16px; align-items: center; }
         .mypage .card img, #preview { width: 80px; height: 80px; border-radius: 50%; object-fit: cover; }
         .mypage label { display: block; margin-top: 12px; font-weight: bold; }
+        .mypage select, .mypage input[type=date] { width: 100%; padding: 8px; box-sizing: border-box; }
+        .mypage .radio-row { display: flex; gap: 20px; margin-top: 6px; }
+        .mypage .radio-row label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; }
+        .mypage .notice { background: #fff8e6; border: 1px solid #f3dca0; border-radius: 6px; padding: 10px 12px; font-size: 14px; }
         .mypage input[type=text], .mypage input[type=password] { width: 100%; padding: 8px; box-sizing: border-box; }
         .mypage .row { display: flex; gap: 6px; } .mypage .row input { flex: 1; }
         .mypage .error { color: #d33; font-size: 13px; } .mypage .ok { color: #2a7; font-size: 13px; }
@@ -29,6 +33,11 @@
 
     <p class="ok" th:if="${profileUpdated}">프로필이 수정되었습니다.</p>
     <p class="ok" th:if="${passwordChanged}">비밀번호가 변경되었습니다.</p>
+    <p class="ok" th:if="${recoveryUpdated}">아이디·비밀번호 찾기 정보가 저장되었습니다.</p>
+    <!-- 예전에 가입해서 찾기 정보가 없는 이메일 회원에게 안내 -->
+    <p class="notice" th:if="${!profile.social and !profile.recoveryReady}">
+        아이디·비밀번호 찾기 정보가 아직 없어요. 아래 <b>아이디·비밀번호 찾기 정보</b>에서 등록해 주세요.
+    </p>
 
     <!-- 내 정보 -->
     <section class="card">
@@ -38,6 +47,11 @@
             <span th:if="${profile.role == 'ADMIN'}">(관리자)</span><br>
             <span th:unless="${profile.social}" th:text="${profile.email}">email</span>
             <span th:if="${profile.social}" th:text="${profile.providerLabel} + ' 계정으로 가입'">카카오 계정으로 가입</span><br>
+            <small th:if="${profile.name != null}">
+                <span th:text="${profile.name}">홍길동</span>
+                <span th:if="${profile.birthDate != null}" th:text="' · ' + ${#temporals.format(profile.birthDate, 'yyyy.MM.dd')}"></span>
+                <span th:if="${profile.genderLabel != null}" th:text="' · ' + ${profile.genderLabel}"></span><br>
+            </small>
             <small>가입일 <span th:text="${#temporals.format(profile.createdAt, 'yyyy.MM.dd')}"></span></small>
         </div>
         <!-- 로그아웃: 보안(CSRF) 때문에 링크가 아니라 POST 폼으로 보내야 해요 -->
@@ -89,6 +103,50 @@
             <p class="error" th:if="${#fields.hasErrors('newPasswordConfirm')}" th:errors="*{newPasswordConfirm}"></p>
 
             <button type="submit">비밀번호 변경</button>
+        </form>
+    </section>
+
+    <!-- 아이디·비밀번호 찾기 정보 (이메일 가입 회원만) -->
+    <section th:unless="${profile.social}">
+        <h2>아이디·비밀번호 찾기 정보</h2>
+        <p class="hint" th:if="${profile.securityQuestionLabel != null}">
+            현재 보안 질문: <span th:text="${profile.securityQuestionLabel}"></span>
+        </p>
+        <form th:action="@{/mypage/recovery-info}" th:object="${recoveryForm}" method="post">
+            <p class="error" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></p>
+
+            <label for="recoveryName">이름 (실명)</label>
+            <input type="text" id="recoveryName" th:field="*{name}" required>
+            <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+
+            <label for="recoveryBirthDate">생년월일</label>
+            <input type="date" id="recoveryBirthDate" th:field="*{birthDate}" min="1900-01-01" required>
+            <p class="error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></p>
+
+            <label>성별</label>
+            <div class="radio-row">
+                <label th:each="g : ${genders}">
+                    <input type="radio" th:field="*{gender}" th:value="${g}" required> <span th:text="${g.label}">남</span>
+                </label>
+            </div>
+            <p class="error" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}"></p>
+
+            <label for="recoveryQuestion">보안 질문</label>
+            <select id="recoveryQuestion" th:field="*{securityQuestion}" required>
+                <option value="">질문을 골라 주세요</option>
+                <option th:each="q : ${securityQuestions}" th:value="${q}" th:text="${q.label}">나의 보물 1호는?</option>
+            </select>
+            <p class="error" th:if="${#fields.hasErrors('securityQuestion')}" th:errors="*{securityQuestion}"></p>
+
+            <label for="recoveryAnswer">보안 질문 답 (새로 입력)</label>
+            <input type="text" id="recoveryAnswer" th:field="*{securityAnswer}" maxlength="50" autocomplete="off" required>
+            <p class="error" th:if="${#fields.hasErrors('securityAnswer')}" th:errors="*{securityAnswer}"></p>
+
+            <label for="recoveryCurrentPassword">현재 비밀번호 확인</label>
+            <input type="password" id="recoveryCurrentPassword" th:field="*{currentPassword}" required>
+            <p class="error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}"></p>
+
+            <button type="submit">저장</button>
         </form>
     </section>
 

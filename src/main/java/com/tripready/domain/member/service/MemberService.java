@@ -3,9 +3,11 @@ package com.tripready.domain.member.service;
 import com.tripready.domain.member.dto.DuplicateCheckResponse;
 import com.tripready.domain.member.dto.PasswordChangeRequest;
 import com.tripready.domain.member.dto.ProfileUpdateRequest;
+import com.tripready.domain.member.dto.RecoveryInfoUpdateRequest;
 import com.tripready.domain.member.dto.SignupRequest;
 import com.tripready.domain.member.dto.WithdrawRequest;
 import com.tripready.domain.member.entity.Role;
+import com.tripready.domain.member.entity.SecurityQuestion;
 import com.tripready.domain.member.entity.User;
 import com.tripready.domain.member.repository.UserRepository;
 import com.tripready.global.common.ProfileImageStore;
@@ -56,6 +58,11 @@ public class MemberService {
                 .profileImage(imageUrl)
                 .role(Role.USER)
                 .termsAgreedAt(LocalDateTime.now())   // SignupRequest 에서 동의 여부는 이미 검사됨
+                .name(normalizeName(request.getName()))
+                .birthDate(request.getBirthDate())
+                .gender(request.getGender())
+                .securityQuestion(request.getSecurityQuestion())
+                .securityAnswer(passwordEncoder.encode(SecurityQuestion.normalizeAnswer(request.getSecurityAnswer())))
                 .build();
         try {
             return userRepository.saveAndFlush(user).getId();
@@ -160,6 +167,29 @@ public class MemberService {
         if (image != null) {
             deleteAfterCommit(image);
         }
+    }
+
+    /** 마이페이지: 아이디·비밀번호 찾기 정보 등록/수정 (현재 비밀번호 확인 필요) */
+    @Transactional
+    public void updateRecoveryInfo(Long userId, RecoveryInfoUpdateRequest request) {
+        User user = getUser(userId);
+        if (user.isSocial()) {
+            throw new CustomException(ErrorCode.SOCIAL_NO_PASSWORD);
+        }
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {
+            throw new CustomException(ErrorCode.WRONG_CURRENT_PASSWORD);
+        }
+        user.updateRecoveryInfo(
+                normalizeName(request.getName()),
+                request.getBirthDate(),
+                request.getGender(),
+                request.getSecurityQuestion(),
+                passwordEncoder.encode(SecurityQuestion.normalizeAnswer(request.getSecurityAnswer())));
+    }
+
+    /** 이름 앞뒤 공백 제거, 가운데 여러 칸 공백은 한 칸으로 */
+    public static String normalizeName(String name) {
+        return name == null ? null : name.trim().replaceAll("\\s+", " ");
     }
 
     @Transactional(readOnly = true)

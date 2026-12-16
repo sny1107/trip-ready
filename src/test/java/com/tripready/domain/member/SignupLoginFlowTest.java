@@ -167,9 +167,19 @@ class SignupLoginFlowTest {
         String csrf = csrfFrom("/signup");
         String boundary = "----trip" + UUID.randomUUID();
         ByteArrayOutputStream body = new ByteArrayOutputStream();
-        Map<String, String> fields = Map.of("_csrf", csrf, "email", email, "password", pw,
-                "passwordConfirm", pw2, "nickname", nickname,
-                "agreeTerms", "true", "agreePrivacy", "true");
+        Map<String, String> fields = new java.util.LinkedHashMap<>();
+        fields.put("_csrf", csrf);
+        fields.put("email", email);
+        fields.put("password", pw);
+        fields.put("passwordConfirm", pw2);
+        fields.put("nickname", nickname);
+        fields.put("name", "테스트");
+        fields.put("birthDate", "2000-01-01");
+        fields.put("gender", "MALE");
+        fields.put("securityQuestion", "TREASURE");
+        fields.put("securityAnswer", "황금열쇠");
+        fields.put("agreeTerms", "true");
+        fields.put("agreePrivacy", "true");
         for (var f : fields.entrySet()) {
             body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + f.getKey()
                     + "\"\r\n\r\n" + f.getValue() + "\r\n").getBytes(StandardCharsets.UTF_8));

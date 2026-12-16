@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /** users 테이블: 일반 회원과 관리자를 role 컬럼으로 구분합니다. */
@@ -40,6 +41,26 @@ public class User {
     @Column(nullable = false)
     private boolean enabled;
 
+    /** 실명 (아이디·비밀번호 찾기용, 소셜 회원·예전 회원은 비어 있을 수 있음) */
+    @Column(length = 20)
+    private String name;
+
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private Gender gender;
+
+    /** 비밀번호 찾기용 보안 질문 */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "security_question", length = 30)
+    private SecurityQuestion securityQuestion;
+
+    /** 보안 질문 답 (비밀번호처럼 BCrypt 로 암호화해서 저장) */
+    @Column(name = "security_answer")
+    private String securityAnswer;
+
     /** 가입 방법 (비어 있으면 이메일 가입 = LOCAL 로 취급) */
     @Enumerated(EnumType.STRING)
     @Column(length = 10)
@@ -59,7 +80,9 @@ public class User {
 
     @Builder
     private User(String email, String password, String nickname, String profileImage, Role role,
-                 LocalDateTime termsAgreedAt, AuthProvider provider, String providerId) {
+                 LocalDateTime termsAgreedAt, AuthProvider provider, String providerId,
+                 String name, LocalDate birthDate, Gender gender,
+                 SecurityQuestion securityQuestion, String securityAnswer) {
         this.email = email;
         this.password = password;
         this.nickname = nickname;
@@ -68,6 +91,11 @@ public class User {
         this.termsAgreedAt = termsAgreedAt;
         this.provider = provider == null ? AuthProvider.LOCAL : provider;
         this.providerId = providerId;
+        this.name = name;
+        this.birthDate = birthDate;
+        this.gender = gender;
+        this.securityQuestion = securityQuestion;
+        this.securityAnswer = securityAnswer;
         this.enabled = true;
     }
 
@@ -83,6 +111,21 @@ public class User {
     /** 반드시 암호화된 비밀번호를 넣어야 합니다. */
     public void changePassword(String encodedPassword) {
         this.password = encodedPassword;
+    }
+
+    /** 아이디·비밀번호 찾기 정보 등록/수정 (보안 질문 답은 암호화된 값) */
+    public void updateRecoveryInfo(String name, LocalDate birthDate, Gender gender,
+                                   SecurityQuestion securityQuestion, String encodedAnswer) {
+        this.name = name;
+        this.birthDate = birthDate;
+        this.gender = gender;
+        this.securityQuestion = securityQuestion;
+        this.securityAnswer = encodedAnswer;
+    }
+
+    /** 아이디·비밀번호 찾기에 필요한 정보가 다 있는지 */
+    public boolean hasRecoveryInfo() {
+        return name != null && birthDate != null && securityQuestion != null && securityAnswer != null;
     }
 
     /** 예전 회원처럼 provider 가 비어 있으면 이메일 가입(LOCAL) */

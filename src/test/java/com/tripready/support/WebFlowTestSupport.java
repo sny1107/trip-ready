@@ -59,9 +59,38 @@ public abstract class WebFlowTestSupport {
         fields.put("password", pw);
         fields.put("passwordConfirm", pw);
         fields.put("nickname", nickname);
+        fields.put("name", "테스트");
+        fields.put("birthDate", "2000-01-01");
+        fields.put("gender", "MALE");
+        fields.put("securityQuestion", "TREASURE");
+        fields.put("securityAnswer", "황금열쇠");
         fields.put("agreeTerms", "true");
         fields.put("agreePrivacy", "true");
         return multipart("/signup", "/signup", fields, "profileImage", file);
+    }
+
+    /** 본인 확인 정보까지 직접 정해서 가입 (아이디·비밀번호 찾기 테스트용) */
+    protected HttpResponse<String> signupWith(String email, String pw, String nickname, String name,
+                                              String birthDate, String gender,
+                                              String question, String answer) throws Exception {
+        Map<String, String> fields = new LinkedHashMap<>();
+        fields.put("email", email);
+        fields.put("password", pw);
+        fields.put("passwordConfirm", pw);
+        fields.put("nickname", nickname);
+        fields.put("name", name);
+        fields.put("birthDate", birthDate);
+        fields.put("gender", gender);
+        fields.put("securityQuestion", question);
+        fields.put("securityAnswer", answer);
+        fields.put("agreeTerms", "true");
+        fields.put("agreePrivacy", "true");
+        HttpResponse<String> res = multipart("/signup", "/signup", fields, "profileImage", null);
+        // 실제 브라우저처럼 가입 후 로그인 화면까지 이동 (가입 완료 안내를 여기서 소비)
+        if (res.statusCode() == 302) {
+            get(location(res).replaceFirst("^https?://[^/]+", ""));
+        }
+        return res;
     }
 
     protected HttpResponse<String> login(String email, String password) throws Exception {
