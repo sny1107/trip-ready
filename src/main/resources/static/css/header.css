@@ -119,3 +119,34 @@
         padding: 5px 6px;
     }
 }
+
+
+/* =========================
+   헤더 로그아웃 버튼
+   ========================= */
+
+.header-logout-form {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+.header-logout-btn {
+    padding: 7px 12px;
+    background: #ffffff;
+    color: #1b378c;
+    border: 1px solid #1b378c;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.header-logout-btn:hover {
+    background: #1b378c;
+    color: #ffffff;
+}

@@ -2,66 +2,143 @@
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>로그인 | 트립레디</title>
-    <!-- 디자인은 프론트 담당: form action, input name(email, password, remember-me)만 유지해 주세요 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/member.css}">
+
+    <title>로그인 | 트래블비서</title>
+
+    <!-- [추가] 최신 기능(비밀번호 보기, 로그인 유지, 소셜 로그인)용 스타일
+         나중에 member.css로 옮겨도 돼요 -->
     <style>
-        body { font-family: sans-serif; max-width: 380px; margin: 60px auto; }
-        label { display: block; margin-top: 14px; font-weight: bold; }
-        input { width: 100%; padding: 8px; box-sizing: border-box; }
-        .error { color: #d33; } .ok { color: #2a7; }
-        .pw-wrap { position: relative; } .pw-wrap input { padding-right: 40px; }
+        .pw-wrap { position: relative; }
+        .pw-wrap .th-input { padding-right: 40px; }
         .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-                     border: none; background: none; cursor: pointer; font-size: 16px; }
-        label.remember { display: flex; align-items: center; gap: 6px; font-weight: normal; }
-        label.remember input { width: auto; }
-        button[type=submit] { margin-top: 20px; width: 100%; padding: 10px; }
-        .divider { text-align: center; color: #999; margin: 24px 0 12px; font-size: 13px; }
+                     border: none; background: none; cursor: pointer; font-size: 16px;
+                     width: auto; margin: 0; padding: 0; }
+        .remember { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; cursor: pointer; }
+        .remember input { width: auto; }
+        .social-divider { text-align: center; color: #999; margin: 20px 0 10px; font-size: 13px; }
         .social a { display: block; text-align: center; padding: 10px; margin-top: 8px; border-radius: 6px;
                     text-decoration: none; font-weight: bold; }
         .social .google { border: 1px solid #ddd; color: #333; background: #fff; }
-        .social .naver { background: #03c75a; color: #fff; }
-        .social .kakao { background: #fee500; color: #191919; }
+        .social .naver  { background: #03c75a; color: #fff; }
+        .social .kakao  { background: #fee500; color: #191919; }
         .social-note { color: #888; font-size: 12px; text-align: center; margin-top: 8px; }
+        .th-alert-error { color: #d33; }
     </style>
 </head>
-<body>
-<h1>로그인</h1>
 
-<p class="ok" th:if="${signupSuccess}">회원가입이 완료되었습니다. 로그인해 주세요.</p>
-<p class="error" th:if="${param.error}">이메일 또는 비밀번호가 올바르지 않습니다.</p>
-<p class="error" th:if="${param.social_error != null and param.social_error[0] == 'email_taken'}">
-    이미 같은 이메일로 가입된 계정이 있어요. 처음 가입한 방법으로 로그인해 주세요.</p>
-<p class="error" th:if="${param.social_error != null and param.social_error[0] != 'email_taken'}">
-    소셜 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.</p>
+<body class="th-page">
 
-<form th:action="@{/login}" method="post">
-    <label for="email">이메일</label>
-    <input type="email" id="email" name="email" required autofocus>
+<header th:replace="~{layout/header :: header}"></header>
 
-    <label for="password">비밀번호</label>
-    <div class="pw-wrap">
-        <input type="password" id="password" name="password" required>
-        <button type="button" class="pw-toggle" data-target="password" aria-label="비밀번호 보기">👁</button>
-    </div>
+<main class="th-auth">
+    <section class="th-card">
 
-    <!-- 체크하면 브라우저를 껐다 켜도 14일 동안 로그인 유지 -->
-    <label class="remember"><input type="checkbox" name="remember-me"> 로그인 상태 유지</label>
+        <h1 class="th-title">로그인</h1>
+        <p class="th-intro">당신의 여행 준비를 함께합니다.</p>
 
-    <button type="submit">로그인</button>
-</form>
-<!-- 소셜 로그인: 처음이면 자동 가입, 다음부터는 바로 로그인 -->
-<p class="divider">또는</p>
-<div class="social">
-    <a class="kakao" th:href="@{/oauth2/authorization/kakao}">카카오로 시작하기</a>
-    <a class="naver" th:href="@{/oauth2/authorization/naver}">네이버로 시작하기</a>
-    <a class="google" th:href="@{/oauth2/authorization/google}">구글로 시작하기</a>
-</div>
-<p class="social-note">소셜 계정으로 처음 시작하면 이용약관과 개인정보 수집·이용에 동의한 것으로 봅니다.</p>
+        <!-- 회원가입 성공 메시지 -->
+        <p class="th-alert th-alert-success" th:if="${signupSuccess}">
+            회원가입이 완료되었습니다. 로그인해 주세요.
+        </p>
 
-<p>아직 회원이 아니신가요? <a th:href="@{/signup}">회원가입</a></p>
+        <!-- [추가] 소셜 로그인 에러 메시지 -->
+        <p class="th-alert th-alert-error"
+           th:if="${param.social_error != null and param.social_error[0] == 'email_taken'}">
+            이미 같은 이메일로 가입된 계정이 있어요. 처음 가입한 방법으로 로그인해 주세요.
+        </p>
+        <p class="th-alert th-alert-error"
+           th:if="${param.social_error != null and param.social_error[0] != 'email_taken'}">
+            소셜 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.
+        </p>
+
+        <!-- 로그인 폼 -->
+        <form th:action="@{/login}" method="post">
+
+            <div class="th-field">
+                <label class="th-label" for="email">이메일</label>
+                <input class="th-input" type="email" id="email" name="email"
+                       placeholder="이메일을 입력해 주세요."
+                       autocomplete="email" required autofocus>
+            </div>
+
+            <div class="th-field">
+                <label class="th-label" for="password">비밀번호</label>
+                <!-- [추가] 비밀번호 보기 버튼 -->
+                <div class="pw-wrap">
+                    <input class="th-input" type="password" id="password" name="password"
+                           placeholder="비밀번호를 입력해 주세요."
+                           autocomplete="current-password" required>
+                    <button type="button" class="pw-toggle" data-target="password"
+                            aria-label="비밀번호 보기">👁</button>
+                </div>
+            </div>
+
+            <!-- [추가] 로그인 유지 (name="remember-me"는 꼭 유지) -->
+            <label class="remember">
+                <input type="checkbox" name="remember-me"> 로그인 상태 유지
+            </label>
+
+            <button class="th-btn th-btn-block" type="submit">로그인</button>
+        </form>
+
+        <!-- [추가] 소셜 로그인 -->
+        <p class="social-divider">또는</p>
+        <div class="social">
+            <a class="kakao"  th:href="@{/oauth2/authorization/kakao}">카카오로 시작하기</a>
+            <a class="naver"  th:href="@{/oauth2/authorization/naver}">네이버로 시작하기</a>
+            <a class="google" th:href="@{/oauth2/authorization/google}">구글로 시작하기</a>
+        </div>
+        <p class="social-note">소셜 계정으로 처음 시작하면 이용약관과 개인정보 수집·이용에 동의한 것으로 봅니다.</p>
+
+        <hr class="th-divider">
+
+        <div class="th-auth-links">
+            <span class="th-muted">아직 회원이 아니신가요?</span>
+            <a class="th-link" th:href="@{/signup}">회원가입</a>
+        </div>
+
+        <div class="th-auth-links">
+            <a class="th-link" th:href="@{/}">메인 페이지로 돌아가기</a>
+        </div>
+
+    </section>
+</main>
+
+<!-- 로그인 오류 팝업 (YeaHong) -->
+<dialog id="loginErrorModal" class="th-login-modal"
+        aria-labelledby="loginErrorTitle" th:if="${param.error}">
+    <div class="th-login-modal-icon">!</div>
+    <h2 id="loginErrorTitle">로그인 실패</h2>
+    <p>이메일 또는 비밀번호가 올바르지 않습니다.<br>다시 확인해 주세요.</p>
+    <button type="button" class="th-btn th-btn-block" onclick="closeLoginError()">확인</button>
+</dialog>
 
 <script>
-    // 비밀번호 보기 👁
+    // 로그인 오류 팝업 (YeaHong)
+    const loginErrorModal = document.getElementById('loginErrorModal');
+
+    if (loginErrorModal) {
+        loginErrorModal.showModal();
+        loginErrorModal.addEventListener('cancel', (e) => {
+            e.preventDefault();
+            closeLoginError();
+        });
+    }
+
+    function closeLoginError() {
+        loginErrorModal.close();
+        const url = new URL(window.location.href);
+        url.searchParams.delete('error');
+        window.history.replaceState({}, '', url);
+        document.getElementById('email').focus();
+    }
+
+    // [추가] 비밀번호 보기 👁
     document.querySelectorAll('.pw-toggle').forEach((btn) => {
         btn.addEventListener('click', () => {
             const input = document.getElementById(btn.dataset.target);
@@ -72,5 +149,6 @@
         });
     });
 </script>
+
 </body>
 </html>
