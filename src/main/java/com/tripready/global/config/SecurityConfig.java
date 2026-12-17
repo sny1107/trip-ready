@@ -1,5 +1,6 @@
 package com.tripready.global.config;
 
+import com.tripready.domain.admin.service.AdminLoginSuccessHandler;
 import com.tripready.domain.member.service.CustomOAuth2UserService;
 import com.tripready.domain.member.service.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,6 +38,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    CustomUserDetailsService userDetailsService,
                                                    CustomOAuth2UserService oauth2UserService,
+                                                   AdminLoginSuccessHandler adminLoginSuccessHandler,
                                                    @Value("${app.remember-me.key:trip-ready-remember-me}") String rememberMeKey)
             throws Exception {
         http
@@ -64,7 +66,7 @@ public class SecurityConfig {
                         .loginProcessingUrl("/login")     // 로그인 폼은 POST /login 으로 전송
                         .usernameParameter("email")       // 아이디 칸 name="email"
                         .passwordParameter("password")
-                        .defaultSuccessUrl("/")           // 원래 가려던 페이지가 있으면 그쪽으로 이동
+                        .successHandler(adminLoginSuccessHandler) // 관리자는 /admin, 일반 회원은 / 이동
                         .failureUrl("/login?error")
                         .permitAll()
                 )
@@ -72,7 +74,7 @@ public class SecurityConfig {
                 .oauth2Login(oauth -> oauth
                         .loginPage("/login")
                         .userInfoEndpoint(info -> info.userService(oauth2UserService))
-                        .defaultSuccessUrl("/")
+                        .successHandler(adminLoginSuccessHandler)
                         .failureHandler((request, response, exception) -> {
                             String code = exception instanceof OAuth2AuthenticationException e
                                     ? e.getError().getErrorCode() : "failed";
