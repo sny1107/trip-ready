@@ -13,11 +13,92 @@
     <!-- [YeaHong] 회원 탈퇴 팝업 스타일 -->
     <link rel="stylesheet" th:href="@{/css/withdraw.css}">
     <style>
-        /* 조회 전에는 결과 영역(2~6번)을 숨김 → 조회 성공 시 travel-core.js 가 보여줌 */
-        .result-hidden { display: none !important; }
+        /* [YeaHong] 영상 배너와 검색창 너비 통일 */
+        body.travel-main-page .travel-video-banner,
+        body.travel-main-page .search-bar-card {
+            width: 100%;
+            max-width: 850px;
+            box-sizing: border-box;
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 0;
+        }
+
+        body.travel-main-page .travel-video-banner {
+            height: clamp(180px, 30vw, 280px);
+            margin-bottom: 10px;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .travel-video-banner video {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        body.travel-main-page .search-bar-card {
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+
+        body.travel-main-page .search-bar-card .form-control,
+        body.travel-main-page .search-bar-card .btn-search {
+            min-height: 44px;
+        }
+
+        /* [YeaHong] 조회 전 상세 정보 숨김 */
+        body.travel-main-page .result-section.result-hidden {
+            display: none !important;
+        }
+
+        /* [YeaHong] 메인 여행 배경 이미지 */
+        body.travel-main-page {
+            min-height: 100vh;
+            background: #f4f8fb;
+            position: relative;
+            isolation: isolate;
+        }
+
+        body.travel-main-page::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url('/images/main/main-background.jpg') center center / cover no-repeat;
+            opacity: 0.40;
+            filter: brightness(1.20) saturate(0.75);
+            pointer-events: none;
+        }
+
+        body.travel-main-page .main-wrapper {
+            background: transparent;
+        }
+        /* [YeaHong] 조회 전 영상과 검색창을 화면 중앙에 배치 */
+        body.travel-main-page .main-wrapper:has(.result-section):not(:has(.result-section:not(.result-hidden))) {
+            min-height: calc(100dvh - 60px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+            padding-top: 16px;
+            padding-bottom: 16px;
+        }
+
+        body.travel-main-page .main-wrapper:has(.result-section):not(:has(.result-section:not(.result-hidden))) .search-bar-card {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 600px) {
+            body.travel-main-page .search-bar-card { padding: 12px; }
+            body.travel-main-page .travel-video-banner { margin-bottom: 12px; }
+        }
     </style>
 </head>
-<body>
+<body class="travel-main-page">
 
 <!-- 공통 헤더 (Thymeleaf 실행 시 layout/header :: header 프래그먼트로 자동 교체됨) -->
 <header th:replace="~{layout/header :: header}" class="site-header">
@@ -47,6 +128,13 @@
 </header>
 
 <main class="main-wrapper">
+    <!-- [YeaHong] 메인 여행 영상 배너 -->
+    <section class="travel-video-banner">
+        <video autoplay muted loop playsinline>
+            <source th:src="@{/videos/travel-banner.mp4}"
+                    type="video/mp4">
+        </video>
+    </section>
 
     <!-- 1. 여행 조건 검색 바 -->
     <section class="search-bar-card" aria-label="여행 정보 조회">

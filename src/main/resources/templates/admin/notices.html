@@ -59,8 +59,7 @@
                             <a th:href="@{/notice/{id}(id=${n.id})}" th:text="${n.title}" target="_blank" rel="noopener">제목</a>
                         </td>
                         <td>
-                            <span th:if="${n.pinned}" class="adm-status-ok">고정</span>
-                            <span th:unless="${n.pinned}" class="adm-status-wait">-</span>
+                            <span th:if="${n.pinned}" class="adm-status-ok" title="상단 고정" aria-label="상단 고정">📌</span>
                         </td>
                         <td th:text="${n.viewCount}">0</td>
                         <td th:text="${#temporals.format(n.createdAt, 'yyyy.MM.dd')}">2026.12.17</td>

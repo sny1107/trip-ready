@@ -498,3 +498,259 @@
     background: #e8eefb;
     color: #1b378c;
 }
+/* ========================================
+   회원가입 5:5 레이아웃
+======================================== */
+
+.signup-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: 100%;
+    min-height: calc(100vh - 64px);
+    margin: 0;
+    background: #ffffff;
+    align-items: start;
+}
+
+/* 왼쪽 여행 이미지 영역 */
+
+.signup-visual {
+    position: sticky;
+    top: 64px;
+    min-height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    box-sizing: border-box;
+    border-right: 1px solid #e2e8f0;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.signup-copy {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.signup-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: #1b378c;
+}
+
+.signup-copy h2 {
+    font-size: clamp(28px, 3vw, 44px);
+    line-height: 1.4;
+    letter-spacing: -2px;
+    color: #172536;
+    margin: 16px 0;
+}
+
+.signup-copy h2 span {
+    color: #1b378c;
+}
+
+.signup-copy p {
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* 여행 이미지 카드 */
+
+.signup-slider {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    height: clamp(280px, 43vh, 420px);
+    perspective: 1000px;
+}
+
+.signup-slide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 48%;
+    height: 90%;
+    object-fit: cover;
+    border-radius: 24px;
+    border: 5px solid #ffffff;
+    box-sizing: border-box;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+
+    opacity: 0;
+    z-index: 0;
+
+    transform: translate(-50%, -50%) scale(0.65);
+
+    transition:
+        transform 0.55s ease,
+        opacity 0.55s ease;
+}
+
+.signup-slide.is-center {
+    opacity: 1;
+    z-index: 3;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.signup-slide.is-left {
+    opacity: 1;
+    z-index: 1;
+    transform:
+        translate(-105%, -50%)
+        rotate(-13deg)
+        scale(0.82);
+}
+
+.signup-slide.is-right {
+    opacity: 1;
+    z-index: 1;
+    transform:
+        translate(5%, -50%)
+        rotate(13deg)
+        scale(0.82);
+}
+
+/* 슬라이드 하단 표시 */
+
+.signup-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.signup-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 20px;
+    background: #d4dce6;
+    transition: all 0.3s ease;
+}
+
+.signup-dots span.active {
+    width: 24px;
+    background: #1b378c;
+}
+
+.signup-slide-toggle {
+    margin-top: 16px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* 오른쪽 회원가입 영역 */
+
+.signup-layout .signup-form-panel {
+    width: 100%;
+    max-width: 580px;
+    margin: 40px auto;
+    padding: 32px 40px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: #ffffff;
+}
+
+/* 태블릿 및 모바일 반응형 */
+
+@media (max-width: 900px) {
+
+    .signup-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .signup-visual {
+        display: none;
+    }
+
+    .signup-layout .signup-form-panel {
+        max-width: 580px;
+        margin: 24px auto;
+        padding: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .signup-layout .signup-form-panel {
+        margin: 0 auto;
+        padding: 20px 16px;
+    }
+}
+
+/* 움직임 최소화 설정 대응 */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .signup-slide,
+    .signup-dots span {
+        transition: none;
+    }
+}
+/* 회원가입 슬라이드 레이아웃 개선 */
+.signup-copy h2 {
+    font-size: clamp(20px, 2.5vw, 36px);
+    white-space: nowrap;
+}
+
+.signup-copy {
+    margin-bottom: 10px;
+}
+
+.signup-slider {
+    margin-top: 0;
+    position: relative;
+    top: -25px;
+}
+
+/* 회원가입 본인 확인 정보 가로 배치 */
+.signup-identity .th-field {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 12px;
+    margin-bottom: 10px;
+}
+
+.signup-identity .th-label {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.signup-identity .th-input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.signup-identity .radio-row {
+    margin-top: 0;
+}
+
+.signup-identity .th-error-text,
+.signup-identity .th-muted {
+    grid-column: 2;
+}
+
+.signup-identity .th-error-text:empty {
+    display: none;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 480px) {
+    .signup-identity .th-field {
+        grid-template-columns: 90px minmax(0, 1fr);
+        gap: 4px 8px;
+    }
+
+    .signup-identity .th-label {
+        font-size: 12px;
+    }
+}
