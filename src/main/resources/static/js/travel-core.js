@@ -246,6 +246,9 @@ document.addEventListener('DOMContentLoaded', () => {
             renderSummary(data);
             renderCoreCards(data);
             renderTelecomSection(data);
+
+            // [AI 브리핑] 하단 유의사항·대체 여행지는 별도로 비동기 로딩 (ai-briefing.js)
+            window.loadBriefing?.(cityId, stayDays, data.cityName);
         } catch (error) {
             showSummaryStatus('여행 정보 조회에 실패했습니다', error.message || '잠시 후 다시 시도해 주세요.', true);
         } finally {
