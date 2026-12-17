@@ -65,9 +65,17 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/./g, (ch) => String.fromCodePoint(127397 + ch.charCodeAt(0)));
     }
 
+    // 결과 영역(요약·항목별 정보·통신·AI 브리핑·대체 여행지) 보이기/숨기기
+    function toggleResultSections(show) {
+        document.querySelectorAll('.result-section').forEach((el) => {
+            el.classList.toggle('result-hidden', !show);
+        });
+    }
+
     function showSummaryStatus(title, subtitle, isError = false) {
         if (summaryCard) {
             summaryCard.classList.toggle('is-error', isError);
+            summaryCard.classList.remove('result-hidden'); // 안내·오류 문구는 조회 전에도 보이게
         }
         document.getElementById('summaryTitle').textContent = title;
         document.getElementById('summaryFlag').textContent = '';
@@ -88,6 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 '방문 국가, 방문 도시, 체류 기간을 선택한 뒤 [여행 정보 조회] 버튼을 눌러주세요.',
                 false
             );
+            summaryCard.classList.add('result-hidden'); // 아직 조회 전이면 요약 카드도 다시 숨김
         }
     }
 
@@ -246,10 +255,12 @@ document.addEventListener('DOMContentLoaded', () => {
             renderSummary(data);
             renderCoreCards(data);
             renderTelecomSection(data);
+            toggleResultSections(true);   // 조회 성공 → 결과 영역 보이기
 
             // [AI 브리핑] 하단 유의사항·대체 여행지는 별도로 비동기 로딩 (ai-briefing.js)
             window.loadBriefing?.(cityId, stayDays, data.cityName);
         } catch (error) {
+            toggleResultSections(false);  // 실패 → 결과 영역 다시 숨기기
             showSummaryStatus('여행 정보 조회에 실패했습니다', error.message || '잠시 후 다시 시도해 주세요.', true);
         } finally {
             setLoading(false);
