@@ -143,7 +143,11 @@ public class BriefingService {
             List<Long> ids = objectMapper.readValue(cache.getAlternativesJson(), new TypeReference<List<Long>>() {});
 
             List<AlternativeCityDto> alternatives = cityRepository.findAllById(ids).stream()
-                    .map(c -> new AlternativeCityDto(c.getId(), c.getCityName(), c.getCountry().getCountryName()))
+                    .map(c -> new AlternativeCityDto(
+                            c.getId(),
+                            c.getCityName(),
+                            c.getCountry().getCountryName(),
+                            c.getCountry().getCountryCode()))   // ← 추가
                     .toList();
 
             return new BriefingResponse(p.tags(), p.precautions(), alternatives, true);
