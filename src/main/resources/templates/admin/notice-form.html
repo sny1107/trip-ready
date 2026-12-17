@@ -46,7 +46,11 @@
 
             <div class="adm-field">
                 <label class="adm-label" for="content">내용</label>
-                <textarea class="adm-textarea adm-textarea--notice" id="content" th:field="*{content}" maxlength="5000"></textarea>
+                <textarea class="adm-textarea adm-textarea--notice"
+                          id="content"
+                          th:field="*{content}"
+                          maxlength="5000"
+                          placeholder="공지사항 내용을 입력하세요."></textarea>
                 <p class="adm-help">최대 5000자</p>
                 <p class="adm-field-error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></p>
             </div>
