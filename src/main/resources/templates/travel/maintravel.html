@@ -12,6 +12,10 @@
     <link rel="stylesheet" th:href="@{/css/travel-core.css}" href="../../static/css/travel-core.css">
     <!-- [YeaHong] 회원 탈퇴 팝업 스타일 -->
     <link rel="stylesheet" th:href="@{/css/withdraw.css}">
+    <style>
+        /* 조회 전에는 결과 영역(2~6번)을 숨김 → 조회 성공 시 travel-core.js 가 보여줌 */
+        .result-hidden { display: none !important; }
+    </style>
 </head>
 <body>
 
@@ -88,7 +92,7 @@
     </section>
 
     <!-- 2. 선택 여행지 요약 배너 -->
-    <section class="summary-card" aria-label="여행지 요약">
+    <section class="summary-card result-section result-hidden" aria-label="여행지 요약">
         <div class="summary-title-row">
             <h1 id="summaryTitle" class="summary-title">여행지를 선택해 주세요</h1>
             <span id="summaryFlag" class="summary-flag" aria-hidden="true"></span>
@@ -98,7 +102,7 @@
     </section>
 
     <!-- 3. 항목별 여행 정보 (핵심 안내) -->
-    <section aria-label="항목별 여행 정보">
+    <section class="result-section result-hidden" aria-label="항목별 여행 정보">
         <h2 class="section-heading">항목별 여행 정보 (핵심 안내)</h2>
         <div class="info-grid">
 
@@ -199,7 +203,7 @@
     </section>
 
     <!-- 4. 현지 통신 및 인터넷 안내 -->
-    <section class="telecom-card" aria-label="현지 통신 및 인터넷 안내">
+    <section class="result-section result-hidden telecom-card" aria-label="현지 통신 및 인터넷 안내">
         <div class="telecom-header">
             <div class="telecom-title-group">
                 <span class="telecom-title-icon" aria-hidden="true">
@@ -321,7 +325,7 @@
     </section>
 
     <!-- 5. AI 브리핑 · 외교부 안전 정보 기반 유의사항 (ai-briefing.js가 /api/briefing 응답으로 채움) -->
-    <section class="briefing-card" aria-label="여행 유의사항 AI 브리핑">
+    <section class="result-section result-hidden briefing-card" aria-label="여행 유의사항 AI 브리핑">
         <h2 id="briefingTitle" class="briefing-title">💡 여행 시 꼭 확인해야 할 유의사항 (AI 브리핑 · 외교부 안전 정보 기반)</h2>
         <div id="briefingTags" class="briefing-tags"></div>
         <ol id="briefingList" class="briefing-list"></ol>
@@ -329,7 +333,7 @@
     </section>
 
     <!-- 6. 유사 조건 대체 여행지 추천 (ai-briefing.js가 /api/briefing 응답으로 채움) -->
-    <section class="alternative-bar" aria-label="유사 조건 대체 여행지 추천">
+    <section class="result-section result-hidden alternative-bar" aria-label="유사 조건 대체 여행지 추천">
         <span class="alternative-label">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
