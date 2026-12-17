@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>관리자 - 서비스 및 지역의 정보 조회 및 수정</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
+    <link rel="stylesheet" th:href="@{/css/admin-custom.css}" href="../../static/css/admin-custom.css">
+</head>
+<body class="adm-body">
+<div th:replace="~{layout/header :: header}"></div>
+
+<div class="adm-container">
+    <div th:replace="~{admin/sidebar :: sidebar(${activeMenu})}"></div>
+
+    <main class="adm-main">
+        <div class="adm-page-head">
+            <h1 class="adm-page-title">서비스 및 지역의 정보 조회 및 수정</h1>
+            <p class="adm-page-desc">API로 캐싱된 정보는 조회 전용(수정 불가)으로 표시되며, 관리자가 직접 관리하는 마스터 항목만 수정·저장할 수 있습니다.</p>
+        </div>
+
+        <!-- 조회 대상 국가 · 지역 선택 바 -->
+        <section class="adm-box">
+            <div class="adm-grid-2">
+                <div class="adm-field">
+                    <label for="manageCountrySelect" class="adm-label">1. 조회·수정할 서비스 국가 선택</label>
+                    <select id="manageCountrySelect" class="adm-input">
+                        <option value="">국가 불러오는 중...</option>
+                    </select>
+                </div>
+                <div class="adm-field">
+                    <label for="manageCitySelect" class="adm-label">2. 조회·수정할 서비스 지역(도시) 선택</label>
+                    <select id="manageCitySelect" class="adm-input" disabled>
+                        <option value="">국가를 먼저 선택하세요</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             A. 선택한 국가 정보 조회(API 읽기 전용) 및 수정(직접 입력)
+             ================================================================ -->
+        <section id="countryManagePanel" class="adm-box" hidden>
+            <div class="adm-box-head adm-box-head--between">
+                <h2 id="countryPanelTitle" class="adm-box-title">국가 정보</h2>
+                <button type="button" id="resyncCountryBtn" class="adm-btn adm-btn--secondary">
+                    외교부(비자·경보) 및 환율 API 재동기화
+                </button>
+            </div>
+
+            <!-- API 연동 정보 (조회 전용 · 수정 불가) -->
+            <div class="adm-subbox adm-subbox--readonly">
+                <div class="adm-subbox-head">
+                    <span class="adm-tag adm-tag--lock">API 수집 데이터 · 조회 전용 (수정 불가)</span>
+                    <span id="apiCountryUpdatedText" class="adm-subbox-note"></span>
+                </div>
+
+                <div class="adm-grid-3">
+                    <div class="adm-field">
+                        <label class="adm-label">무비자 최대 체류일수 (외교부 API)</label>
+                        <input id="roVisaFreeDays" type="text" class="adm-input" readonly disabled>
+                    </div>
+                    <div class="adm-field adm-span-2">
+                        <label class="adm-label">비자 규정 요약 (외교부 API)</label>
+                        <input id="roVisaSummary" type="text" class="adm-input" readonly disabled>
+                    </div>
+
+                    <div class="adm-field">
+                        <label class="adm-label">외교부 여행경보 단계 (외교부 API)</label>
+                        <input id="roAlertLevel" type="text" class="adm-input" readonly disabled>
+                    </div>
+                    <div class="adm-field adm-span-2">
+                        <label class="adm-label">여행경보 적용 지역·비고 (외교부 API)</label>
+                        <input id="roAlertRemark" type="text" class="adm-input" readonly disabled>
+                    </div>
+
+                    <div class="adm-field adm-span-2">
+                        <label class="adm-label">현재 캐싱된 환율 시세 (환율 API)</label>
+                        <input id="roExchangeRate" type="text" class="adm-input" readonly disabled>
+                    </div>
+                    <div class="adm-field">
+                        <label class="adm-label">환율 기준 시각 (환율 API)</label>
+                        <input id="roExchangeTime" type="text" class="adm-input" readonly disabled>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 직접 관리 정보 (수정 가능) -->
+            <form id="updateCountryForm" class="adm-subbox">
+                <div class="adm-subbox-head">
+                    <span class="adm-tag adm-tag--edit">직접 관리 데이터 · 수정 가능</span>
+                    <span class="adm-subbox-note">수정 후 [국가 직접 관리 정보 저장]을 누르면 API 데이터는 건드리지 않고 아래 항목만 반영됩니다.</span>
+                </div>
+
+                <div class="adm-grid-3">
+                    <div class="adm-field">
+                        <label class="adm-label">국가 코드 (고정 식별자)</label>
+                        <input id="editCountryCode" type="text" class="adm-input" readonly disabled>
+                    </div>
+                    <div class="adm-field">
+                        <label for="editCountryName" class="adm-label">한글 국가명 *</label>
+                        <input id="editCountryName" type="text" class="adm-input" required>
+                    </div>
+                    <div class="adm-field">
+                        <label for="editCountryEngName" class="adm-label">영문 국가명</label>
+                        <input id="editCountryEngName" type="text" class="adm-input">
+                    </div>
+
+                    <div class="adm-field">
+                        <label for="editCurrencyCode" class="adm-label">통화 코드 (3자리)</label>
+                        <input id="editCurrencyCode" type="text" class="adm-input" maxlength="3">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editCurrencyName" class="adm-label">통화명</label>
+                        <input id="editCurrencyName" type="text" class="adm-input">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editCurrencyBaseUnit" class="adm-label">환율 기준 단위</label>
+                        <select id="editCurrencyBaseUnit" class="adm-input">
+                            <option value="1">1 단위 기준</option>
+                            <option value="100">100 단위 기준</option>
+                        </select>
+                    </div>
+
+                    <div class="adm-field">
+                        <label for="editLanguage" class="adm-label">공용어</label>
+                        <input id="editLanguage" type="text" class="adm-input">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editTimeDiffHours" class="adm-label">한국 대비 시차 (시간, 정수)</label>
+                        <input id="editTimeDiffHours" type="number" class="adm-input">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editVoltage" class="adm-label">전압 및 플러그</label>
+                        <input id="editVoltage" type="text" class="adm-input">
+                    </div>
+
+                    <div class="adm-field adm-span-2">
+                        <label for="editEmbassyContact" class="adm-label">주재국 대한민국 대사관 연락처</label>
+                        <input id="editEmbassyContact" type="text" class="adm-input">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editPassportMonths" class="adm-label">권장 여권 잔여 유효기간 (개월)</label>
+                        <input id="editPassportMonths" type="number" class="adm-input" min="1" max="24">
+                    </div>
+                </div>
+
+                <div class="adm-field">
+                    <label for="editEntryRequirements" class="adm-label">필수 입국 서류 및 체크 안내</label>
+                    <textarea id="editEntryRequirements" class="adm-textarea" rows="2"></textarea>
+                </div>
+
+                <div class="adm-divider"></div>
+                <p class="adm-section-caption">현지 통신 안내 설정 (직접 관리)</p>
+
+                <div class="adm-grid-3">
+                    <div class="adm-field">
+                        <label for="editEsimDailyPrice" class="adm-label">eSIM 1일 예상 단가 (원)</label>
+                        <input id="editEsimDailyPrice" type="number" class="adm-input" min="0">
+                    </div>
+                    <div class="adm-field adm-checkbox-wrap">
+                        <label class="adm-checkbox-label">
+                            <input id="editInternetRestricted" type="checkbox">
+                            현지 인터넷 규제 국가 여부
+                        </label>
+                    </div>
+                    <div class="adm-field">
+                        <label for="editTelecomTip" class="adm-label">통신 팁</label>
+                        <input id="editTelecomTip" type="text" class="adm-input">
+                    </div>
+
+                    <div class="adm-field">
+                        <label for="editRoamingSummary" class="adm-label">통신사 로밍 요약</label>
+                        <input id="editRoamingSummary" type="text" class="adm-input">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editUsimSummary" class="adm-label">현지 유심 요약</label>
+                        <input id="editUsimSummary" type="text" class="adm-input">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editWifiSummary" class="adm-label">포켓 와이파이 요약</label>
+                        <input id="editWifiSummary" type="text" class="adm-input">
+                    </div>
+                </div>
+
+                <div id="updateCountryMsg" class="adm-msg" hidden></div>
+
+                <div class="adm-btn-row">
+                    <button type="submit" id="updateCountryBtn" class="adm-btn adm-btn--primary">
+                        국가 직접 관리 정보 저장
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ================================================================
+             B. 선택한 지역(도시) 및 공항 노선 조회·수정
+             ================================================================ -->
+        <section id="cityManagePanel" class="adm-box" hidden>
+            <div class="adm-box-head adm-box-head--between">
+                <h2 id="cityPanelTitle" class="adm-box-title">지역(도시) 및 공항 노선 정보</h2>
+                <button type="button" id="resyncRoutesBtn" class="adm-btn adm-btn--secondary">
+                    공항 취항 노선 API 재동기화
+                </button>
+            </div>
+
+            <form id="updateCityForm" class="adm-subbox">
+                <div class="adm-subbox-head">
+                    <span class="adm-tag adm-tag--edit">도시 직접 관리 데이터 · 수정 가능</span>
+                </div>
+
+                <div class="adm-grid-2">
+                    <div class="adm-field">
+                        <label for="editCityName" class="adm-label">한글 도시명 *</label>
+                        <input id="editCityName" type="text" class="adm-input" required>
+                    </div>
+                    <div class="adm-field">
+                        <label for="editCityTags" class="adm-label">도시 특성 태그</label>
+                        <input id="editCityTags" type="text" class="adm-input" placeholder="예: 미식,쇼핑,온천">
+                    </div>
+                    <div class="adm-field">
+                        <label for="editMainAirportCode" class="adm-label">대표 도착 공항 IATA 코드 (3자리) *</label>
+                        <input id="editMainAirportCode" type="text" class="adm-input" maxlength="3" required>
+                    </div>
+                    <div class="adm-field">
+                        <label for="editMainAirportName" class="adm-label">대표 도착 공항명 *</label>
+                        <input id="editMainAirportName" type="text" class="adm-input" required>
+                    </div>
+                    <div class="adm-field adm-span-2">
+                        <label for="editConsulateContact" class="adm-label">관할 총영사관 연락처 (비워두면 소속 국가 대사관 사용)</label>
+                        <input id="editConsulateContact" type="text" class="adm-input">
+                    </div>
+                </div>
+
+                <div class="adm-divider"></div>
+                <div class="adm-subbox-head">
+                    <span class="adm-tag adm-tag--lock">운항 확인 = API 조회 전용</span>
+                    <span class="adm-tag adm-tag--edit">평균 비행시간 = 직접 수정 가능</span>
+                </div>
+
+                <div class="adm-table-wrap">
+                    <table class="adm-table">
+                        <thead>
+                        <tr>
+                            <th>출발 공항</th>
+                            <th>도착 공항</th>
+                            <th>API 운항 확인 상태 (수정 불가)</th>
+                            <th>마지막 API 확인 시각 (수정 불가)</th>
+                            <th>평균 비행시간(분) (직접 수정)</th>
+                        </tr>
+                        </thead>
+                        <tbody id="cityRoutesTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="updateCityMsg" class="adm-msg" hidden></div>
+
+                <div class="adm-btn-row">
+                    <button type="submit" id="updateCityBtn" class="adm-btn adm-btn--primary">
+                        지역(도시) 및 평균 비행시간 저장
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script th:src="@{/js/admin-travel-manage.js}" src="../../static/js/admin-travel-manage.js"></script>
+</body>
+</html>

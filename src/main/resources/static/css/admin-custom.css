@@ -1,0 +1,417 @@
+/* ============================================================================
+ * Admin Custom Stylesheet (admin-custom.css)
+ * 영역과 입력 권한(API 읽기 전용 vs 직접 작성·수정)이 깔끔하게 구분되는 기능형 레이아웃
+ * ============================================================================ */
+
+.adm-body {
+    margin: 0;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.adm-body *,
+.adm-body *::before,
+.adm-body *::after {
+    box-sizing: border-box;
+}
+
+.adm-body [hidden] {
+    display: none !important;
+}
+
+.adm-container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 20px 24px 48px;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+/* 좌측 사이드바 */
+.adm-sidebar {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 16px;
+}
+
+.adm-sidebar-header {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.adm-sidebar-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.adm-sidebar-sub {
+    font-size: 11px;
+    color: #64748b;
+    letter-spacing: 0.04em;
+}
+
+.adm-menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.adm-menu-btn {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background-color: #f8fafc;
+    color: #1e293b;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: left;
+}
+
+.adm-menu-btn:hover {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
+}
+
+.adm-menu-btn.is-active {
+    background-color: #1e3a8a;
+    border-color: #1e3a8a;
+    color: #ffffff;
+}
+
+.adm-menu-sep {
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    margin: 4px 0;
+}
+
+/* 우측 메인 영역 */
+.adm-main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.adm-main--empty {
+    min-height: 540px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+}
+
+.adm-page-head {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 16px 20px;
+}
+
+.adm-page-title {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.adm-page-desc {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+}
+
+/* 섹션 박스 */
+.adm-box {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.adm-box-head {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.adm-box-head--between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.adm-box-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* 서브 구역 (읽기 전용 vs 작성 가능) */
+.adm-subbox {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 16px;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.adm-subbox--readonly {
+    background-color: #f1f5f9;
+    border-style: dashed;
+    border-color: #94a3b8;
+}
+
+.adm-subbox-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.adm-subbox-note {
+    font-size: 12.5px;
+    color: #475569;
+}
+
+.adm-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.adm-tag--lock {
+    background-color: #475569;
+    color: #ffffff;
+}
+
+.adm-tag--edit {
+    background-color: #1e3a8a;
+    color: #ffffff;
+}
+
+/* 그리드 & 입력 폼 */
+.adm-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.adm-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.adm-span-2 {
+    grid-column: span 2;
+}
+
+.adm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.adm-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.adm-input,
+.adm-textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #94a3b8;
+    border-radius: 3px;
+    background-color: #ffffff;
+    color: #0f172a;
+    font: inherit;
+    font-size: 13.5px;
+}
+
+.adm-input {
+    height: 36px;
+}
+
+.adm-textarea {
+    resize: vertical;
+}
+
+.adm-input:focus,
+.adm-textarea:focus {
+    outline: none;
+    border-color: #1e3a8a;
+}
+
+.adm-input[readonly],
+.adm-input:disabled {
+    background-color: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #475569;
+    cursor: not-allowed;
+}
+
+.adm-checkbox-wrap {
+    justify-content: flex-end;
+    padding-bottom: 6px;
+}
+
+.adm-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+}
+
+.adm-divider {
+    border-top: 1px solid #e2e8f0;
+    margin: 4px 0;
+}
+
+.adm-section-caption {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+}
+
+/* 테이블 */
+.adm-table-wrap {
+    overflow-x: auto;
+}
+
+.adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.adm-table th,
+.adm-table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+}
+
+.adm-table th {
+    background-color: #e2e8f0;
+    color: #1e293b;
+    font-weight: 700;
+}
+
+.adm-table td.is-readonly {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.adm-status-ok {
+    color: #15803d;
+    font-weight: 700;
+}
+
+.adm-status-wait {
+    color: #64748b;
+}
+
+/* 버튼 & 알림 메시지 */
+.adm-btn-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.adm-btn {
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid #1e3a8a;
+    border-radius: 3px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.adm-btn--primary {
+    background-color: #1e3a8a;
+    color: #ffffff;
+}
+
+.adm-btn--primary:hover {
+    background-color: #172e6e;
+}
+
+.adm-btn--secondary {
+    background-color: #f8fafc;
+    border-color: #64748b;
+    color: #1e293b;
+}
+
+.adm-btn--secondary:hover {
+    background-color: #e2e8f0;
+}
+
+.adm-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.adm-msg {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    font-size: 13px;
+}
+
+.adm-msg.is-success {
+    background-color: #f0fdf4;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.adm-msg.is-error {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+@media (max-width: 960px) {
+    .adm-container {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-grid-3,
+    .adm-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-span-2 {
+        grid-column: span 1;
+    }
+}
