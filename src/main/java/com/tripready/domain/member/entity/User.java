@@ -142,4 +142,21 @@ public class User {
     public String getProfileImageOrDefault() {
         return profileImage == null ? ProfileImageStore.DEFAULT_IMAGE : profileImage;
     }
+
+    // ===== 관리자 기능 (회원 제재 · 권한 변경) =====
+
+    /** 관리자 제재: 이 계정은 로그인할 수 없게 됩니다. */
+    public void suspend() {                       // ← 추가
+        this.enabled = false;
+    }
+
+    /** 제재 해제 */
+    public void activate() {                      // ← 추가
+        this.enabled = true;
+    }
+
+    /** 권한 변경 (USER ↔ ADMIN) */
+    public void changeRole(Role role) {           // ← 추가
+        this.role = role;
+    }
 }

@@ -1,0 +1,99 @@
+/* ============================================================================
+ * 관리자 - 회원 관리 · 관리자 계정 관리 (admin-member.css)
+ * 다른 관리자 화면과 겹치지 않게 am- 접두사 사용
+ * ============================================================================ */
+
+.am-main { padding: 24px 28px; }
+
+/* 제목 */
+.am-page-head { margin-bottom: 18px; }
+.am-title { font-size: 20px; font-weight: 800; color: #111827; letter-spacing: -0.02em; }
+.am-desc { margin-top: 4px; font-size: 13px; color: #6b7280; }
+
+/* 안내 메시지 */
+.am-alert { margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; }
+.am-alert--ok { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.am-alert--error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+/* 통계 카드 */
+.am-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.am-stat { padding: 14px 16px; border: 1px solid #e4e9f2; border-radius: 10px; background: #f8fafc; }
+.am-stat span { font-size: 12px; color: #6b7280; }
+.am-stat strong { display: block; margin-top: 4px; font-size: 22px; font-weight: 800; color: #1e3a8a; }
+.am-stat--warn strong { color: #b45309; }
+
+/* 탭 */
+.am-tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid #e4e9f2; }
+.am-tabs a {
+    margin-bottom: -1px; padding: 8px 14px; border-bottom: 2px solid transparent;
+    font-size: 13px; font-weight: 600; color: #6b7280; text-decoration: none;
+}
+.am-tabs a:hover { color: #1e3a8a; }
+.am-tabs a.is-active { color: #1e3a8a; border-bottom-color: #1e3a8a; }
+.am-tabs a span { margin-left: 4px; font-size: 11px; color: #9ca3af; }
+
+/* 표 */
+.am-table-wrap { overflow-x: auto; }
+.am-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.am-table th {
+    padding: 10px 12px; background: #f1f5f9; color: #475569;
+    font-weight: 600; text-align: left; white-space: nowrap;
+}
+.am-table td { padding: 10px 12px; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
+.am-table tbody tr:hover { background: #f8fafc; }
+.am-table tr.is-suspended { background: #fffbeb; }
+.am-col-actions { white-space: nowrap; }
+.am-empty { padding: 28px; text-align: center; color: #9ca3af; }
+
+/* 회원 (프로필 + 닉네임 + 이메일) */
+.am-user { display: flex; align-items: center; gap: 10px; }
+.am-avatar {
+    width: 36px; height: 36px; flex-shrink: 0;
+    border: 1px solid #e5e7eb; border-radius: 50%; object-fit: cover; background: #f3f4f6;
+}
+.am-user strong { display: block; font-weight: 700; color: #111827; }
+.am-sub { font-size: 12px; color: #6b7280; }
+
+/* 배지 */
+.am-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; background: #eef2f6; color: #475569; white-space: nowrap;
+}
+.am-badge--google { background: #fef2f2; color: #b91c1c; }
+.am-badge--naver { background: #ecfdf5; color: #047857; }
+.am-badge--kakao { background: #fef9c3; color: #854d0e; }
+.am-badge--admin { background: #e0e7ff; color: #1e3a8a; }
+.am-badge--active { background: #ecfdf5; color: #047857; }
+.am-badge--suspended { background: #fef3c7; color: #b45309; }
+
+/* 버튼 */
+.am-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.am-actions form { margin: 0; }
+.am-btn {
+    padding: 5px 10px; border: 1px solid transparent; border-radius: 6px;
+    font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.am-btn--warn { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+.am-btn--ok { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.am-btn--danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.am-btn--primary { background: #1e3a8a; color: #ffffff; }
+.am-btn:hover { filter: brightness(0.97); }
+.am-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.am-muted { font-size: 12px; color: #9ca3af; }
+
+/* 관리자 계정 관리 */
+.am-section + .am-section { margin-top: 30px; }
+.am-section-title { margin-bottom: 10px; font-size: 15px; font-weight: 700; color: #111827; }
+.am-section-title small { margin-left: 6px; font-size: 12px; font-weight: 500; color: #6b7280; }
+.am-search { display: flex; gap: 8px; margin-bottom: 12px; }
+.am-search input {
+    flex: 1; height: 34px; padding: 0 10px; border: 1px solid #dce2ec; border-radius: 8px;
+    font-family: inherit; font-size: 13px; outline: none;
+}
+.am-search input:focus { border-color: #2563eb; }
+.am-help { margin-top: 8px; font-size: 12px; color: #6b7280; }
+
+@media (max-width: 800px) {
+    .am-main { padding: 18px 14px; }
+    .am-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
