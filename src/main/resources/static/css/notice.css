@@ -1,0 +1,56 @@
+/* 공지사항 (사용자 화면 + 관리자 화면) — 담당: DoYo */
+
+/* ===== 사용자 화면 (/notice) ===== */
+.nt-container { width: min(880px, calc(100% - 32px)); margin: 36px auto 64px; }
+.nt-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.nt-head h1 { margin: 0; font-size: 26px; font-weight: 750; letter-spacing: -.04em; }
+.nt-head p { margin: 4px 0 0; color: var(--th-muted, #64748b); font-size: 14px; }
+.nt-search { display: flex; gap: 8px; }
+.nt-search .th-input { width: 220px; min-height: 40px; }
+.nt-search .th-btn { min-height: 40px; }
+
+.nt-list { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--th-border, #d5dae1); border-radius: 12px; overflow: hidden; }
+.nt-item + .nt-item { border-top: 1px solid #e8edf3; }
+.nt-item a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 18px 22px; color: inherit; text-decoration: none; }
+.nt-item a:hover { background: #f6f8fc; }
+.nt-item.is-pinned { background: #f8faff; }
+.nt-title { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nt-meta { color: var(--th-muted, #64748b); font-size: 13px; white-space: nowrap; }
+
+.nt-badge { display: inline-block; min-width: 64px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 650; text-align: center; background: #e8eefb; color: #1b378c; }
+.nt-badge--update { background: #dcfce7; color: #166534; }
+.nt-badge--maintenance { background: #fef3c7; color: #92400e; }
+.nt-pin { margin-right: 6px; color: #1b378c; font-size: 13px; font-weight: 700; }
+
+.nt-empty { padding: 48px 20px; text-align: center; color: var(--th-muted, #64748b); background: #fff; border: 1px solid var(--th-border, #d5dae1); border-radius: 12px; }
+
+.nt-paging { display: flex; justify-content: center; gap: 6px; margin-top: 22px; flex-wrap: wrap; }
+.nt-paging a, .nt-paging span { min-width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; padding: 0 10px; border-radius: 8px; border: 1px solid var(--th-border, #d5dae1); background: #fff; color: inherit; text-decoration: none; font-size: 14px; }
+.nt-paging .is-current { background: #1b378c; border-color: #1b378c; color: #fff; font-weight: 700; }
+.nt-paging .is-disabled { color: #b6bfcc; }
+
+.nt-detail { background: #fff; border: 1px solid var(--th-border, #d5dae1); border-radius: 12px; padding: 30px 32px; }
+.nt-detail h1 { margin: 12px 0 10px; font-size: 24px; line-height: 1.35; letter-spacing: -.03em; }
+.nt-detail-meta { display: flex; gap: 14px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid #e8edf3; color: var(--th-muted, #64748b); font-size: 13px; }
+.nt-content { padding-top: 22px; white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.8; }
+.nt-detail-actions { display: flex; justify-content: center; margin-top: 24px; }
+
+@media (max-width: 600px) {
+    .nt-search, .nt-search .th-input { width: 100%; }
+    .nt-item a { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 16px; }
+    .nt-detail { padding: 22px 18px; }
+}
+
+/* ===== 관리자 화면 (/admin/notices) ===== */
+.adm-notice-search { display: flex; gap: 8px; }
+.adm-notice-search .adm-input { width: 240px; }
+.adm-table td.nt-col-title { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-table td.nt-col-actions { white-space: nowrap; }
+.adm-inline-form { display: inline; }
+.adm-btn--sm { height: 30px; padding: 0 10px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; }
+.adm-btn--danger { background-color: #fff; border-color: #b91c1c; color: #b91c1c; }
+.adm-btn--danger:hover { background-color: #fef2f2; }
+a.adm-btn { text-decoration: none; display: inline-flex; align-items: center; }
+.adm-field-error { color: #b91c1c; font-size: 12px; margin: 0; }
+.adm-textarea--notice { min-height: 320px; line-height: 1.7; }
+.adm-help { color: #64748b; font-size: 12px; margin: 0; }

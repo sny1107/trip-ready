@@ -21,10 +21,10 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * 로그인·권한 설정.
- * - 로그인 필요: /mypage/**, 북마크·체크리스트 API, 여행 정보 조회 API(/api/travel/info, alert, visa), AI 브리핑 API(/api/briefing)
+ * - 로그인 필요: /mypage/**, 북마크·체크리스트 API, 여행 정보 조회 API(/api/travel/info, alert, visa), AI 브리핑 API(/api/briefing), 공지사항(/notice)
  *   (메인 화면과 국가·도시 목록 API 는 로그인 없이 사용 가능)
  * - 관리자만: /admin/**
- * - 나머지(메인, 결과, 공지 열람 등)는 누구나 접근
+ * - 나머지(메인, 국가·도시 목록 등)는 누구나 접근
  * 새로 보호할 주소가 생기면 아래 목록에 추가해 주세요.
  */
 @Configuration
@@ -49,6 +49,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/travel/info", "/api/travel/alert", "/api/travel/visa").authenticated()
                         // AI 브리핑 · 대체 여행지 추천 (Gemini 사용량 보호)
                         .requestMatchers("/api/briefing", "/api/briefing/**").authenticated()
+                        // 공지사항은 로그인한 회원만 열람 (비로그인 → /login, 로그인 후 원래 보던 공지로 돌아옴)
+                        .requestMatchers("/notice", "/notice/**").authenticated()
                         .anyRequest().permitAll()
                 )
                 // 로그인 안 한 상태로 /api/** 를 부르면 로그인 화면(HTML) 대신 401 을 돌려줌
