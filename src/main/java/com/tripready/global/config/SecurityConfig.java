@@ -5,19 +5,23 @@ import com.tripready.domain.member.service.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /**
  * 로그인·권한 설정.
- * - 로그인 필요: /mypage/**, 북마크·체크리스트 API
+ * - 로그인 필요: /mypage/**, 북마크·체크리스트 API, 여행 정보 조회 API(/api/travel/info, alert, visa)
+ *   (메인 화면과 국가·도시 목록 API 는 로그인 없이 사용 가능)
  * - 관리자만: /admin/**
  * - 나머지(메인, 결과, 공지 열람 등)는 누구나 접근
  * 새로 보호할 주소가 생기면 아래 목록에 추가해 주세요.
@@ -25,6 +29,9 @@ import java.nio.charset.StandardCharsets;
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
+
+    private static final HttpStatusEntryPoint API_ENTRY_POINT = new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED);
+    private static final LoginUrlAuthenticationEntryPoint PAGE_ENTRY_POINT = new LoginUrlAuthenticationEntryPoint("/login");
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
@@ -36,8 +43,20 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/mypage/**", "/api/bookmarks/**", "/api/checklists/**").authenticated()
+                        // 메인 화면의 [여행 정보 조회] 결과는 로그인한 사람만
+                        .requestMatchers("/api/travel/info", "/api/travel/alert", "/api/travel/visa").authenticated()
                         .anyRequest().permitAll()
                 )
+                // 로그인 안 한 상태로 /api/** 를 부르면 로그인 화면(HTML) 대신 401 을 돌려줌
+                // → 화면 JS 가 401 을 받으면 /login 으로 이동
+                // 그 밖의 주소(/mypage 등)는 지금처럼 /login 화면으로 이동
+                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
+                    if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
+                        API_ENTRY_POINT.commence(request, response, authException);
+                    } else {
+                        PAGE_ENTRY_POINT.commence(request, response, authException);
+                    }
+                }))
                 .formLogin(form -> form
                         .loginPage("/login")              // 우리 로그인 화면 사용
                         .loginProcessingUrl("/login")     // 로그인 폼은 POST /login 으로 전송

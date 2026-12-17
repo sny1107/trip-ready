@@ -46,7 +46,9 @@
 
     <!-- 1. 여행 조건 검색 바 -->
     <section class="search-bar-card" aria-label="여행 정보 조회">
-        <form id="travelSearchForm" class="search-form">
+        <!-- data-logged-in: 로그인 여부(true/false). travel-core.js 가 보고 비로그인이면 /login 으로 보냄 -->
+        <form id="travelSearchForm" class="search-form"
+              th:attr="data-logged-in=${#authorization.expression('isAuthenticated()')}">
             <div class="form-field">
                 <label for="departureInput" class="form-label">출발지</label>
                 <input id="departureInput" type="text" class="form-control" value="대한민국 (고정)" readonly>

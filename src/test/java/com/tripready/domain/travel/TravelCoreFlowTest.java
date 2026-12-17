@@ -98,6 +98,11 @@ class TravelCoreFlowTest extends WebFlowTestSupport {
         assertThat(citiesRes.statusCode()).isEqualTo(200);
         assertThat(citiesRes.body()).contains("\"cityName\":\"타이베이\"", "\"mainAirportCode\":\"TPE\"");
 
+        // (여행 정보 조회는 로그인한 사람만 가능 → 로그인 후 조회)
+        String suffix = String.valueOf(System.nanoTime() % 1_000_000);
+        signup("travel" + suffix + "@test.com", "abcd1234", "tr" + suffix, null);
+        login("travel" + suffix + "@test.com", "abcd1234");
+
         // 4. 환율 테이블이 아직 비어 있어도 rollback-only 예외 없이 정상 조회되는지 확인
         HttpResponse<String> infoWithoutRateRes = get("/api/travel/info?countryCode=TW&cityId=" + taipei.getId() + "&stayDays=4");
         assertThat(infoWithoutRateRes.statusCode()).isEqualTo(200);
