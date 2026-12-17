@@ -1,49 +1,258 @@
+
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>아이디 찾기 | 트립레디</title>
-    <!-- 디자인은 프론트 담당: form action, input name(name, birthDate)만 유지해 주세요 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/member.css}">
+
+    <title>아이디 찾기 | 트래블비서</title>
+
     <style>
-        body { font-family: sans-serif; max-width: 380px; margin: 60px auto; }
-        label { display: block; margin-top: 14px; font-weight: bold; }
-        input { width: 100%; padding: 8px; box-sizing: border-box; }
-        .error { color: #d33; font-size: 13px; }
-        .result { margin-top: 20px; padding: 14px; border: 1px solid #cde8d6; background: #f3fbf6; border-radius: 6px; }
-        .result ul { margin: 8px 0 0; padding-left: 18px; font-size: 16px; font-weight: bold; }
-        button { margin-top: 20px; width: 100%; padding: 10px; }
-        .links { text-align: center; font-size: 13px; margin-top: 16px; }
+        /* 화면 가로·세로 중앙 정렬 */
+        .id-find-layout {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100dvh - 60px);
+            margin: 0 auto;
+            padding: 10px 20px;
+            box-sizing: border-box;
+        }
+
+        /* 아이디 찾기 카드 */
+        .id-find-card {
+            width: 100%;
+            max-width: 480px;
+            padding: 30px 36px;
+            box-sizing: border-box;
+        }
+
+        .id-find-card .th-title {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .id-find-card .th-intro {
+            text-align: center;
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        /* 입력 항목 */
+        .id-find-card .th-field {
+            margin-bottom: 16px;
+        }
+
+        .id-find-card .th-input {
+            width: 100%;
+            height: 44px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .id-find-card .th-btn-block {
+            margin-top: 4px;
+        }
+
+        /* 아이디 찾기 결과 */
+        .id-find-result {
+            margin-top: 18px;
+            padding: 16px;
+            background: #f0f5ff;
+            border: 1px solid #d5e0f5;
+            border-radius: 8px;
+            color: #1b378c;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .id-find-result ul {
+            list-style: none;
+            margin: 10px 0 0;
+            padding: 0;
+            font-size: 16px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .id-find-result li {
+            margin: 5px 0;
+        }
+
+        /* 하단 링크 */
+        .id-find-card .th-divider {
+            margin: 20px 0 16px;
+        }
+
+        .id-find-card .th-auth-links {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        /* 소셜 로그인 안내 */
+        .id-find-note {
+            color: #888;
+            font-size: 12px;
+            text-align: center;
+            line-height: 1.6;
+            margin: 16px 0 0;
+        }
+
+        /* 오류 메시지 */
+        .id-find-card .th-error-text {
+            margin-top: 5px;
+            font-size: 12px;
+        }
+
+        /* 모바일 반응형 */
+        @media (max-width: 600px) {
+            .id-find-layout {
+                padding: 16px 14px;
+            }
+
+            .id-find-card {
+                padding: 24px 20px;
+            }
+
+            .id-find-card .th-auth-links {
+                font-size: 12px;
+            }
+        }
     </style>
 </head>
-<body>
-<h1>아이디 찾기</h1>
-<p>가입할 때 입력한 <b>이름</b>과 <b>생년월일</b>을 입력해 주세요.</p>
 
-<form th:action="@{/find-id}" th:object="${findIdRequest}" method="post">
-    <p class="error" th:if="${#fields.hasGlobalErrors()}" th:text="${#fields.globalErrors()[0]}"></p>
+<body class="th-page">
 
-    <label for="name">이름 (실명)</label>
-    <input type="text" id="name" th:field="*{name}" required autofocus>
-    <p class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+<header th:replace="~{layout/header :: header}"></header>
 
-    <label for="birthDate">생년월일</label>
-    <input type="date" id="birthDate" th:field="*{birthDate}" min="1900-01-01" required>
-    <p class="error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></p>
+<main class="th-auth id-find-layout">
 
-    <button type="submit">아이디 찾기</button>
-</form>
+    <section class="th-card id-find-card">
 
-<!-- 결과 -->
-<div class="result" th:if="${emails != null}">
-    회원님의 아이디(이메일)는
-    <ul>
-        <li th:each="e : ${emails}" th:text="${e}">eh***@naver.com</li>
-    </ul>
-</div>
+        <h1 class="th-title">아이디 찾기</h1>
 
-<p class="links">
-    <a th:href="@{/login}">로그인</a> | <a th:href="@{/find-password}">비밀번호 찾기</a> | <a th:href="@{/signup}">회원가입</a>
-</p>
-<p class="links" style="color:#888">소셜 로그인(카카오·네이버·구글)으로 가입했다면 해당 서비스로 로그인해 주세요.</p>
+        <p class="th-intro">
+            가입할 때 입력한 이름과 생년월일을<br>
+            입력해 주세요.
+        </p>
+
+        <form th:action="@{/find-id}"
+              th:object="${findIdRequest}"
+              method="post">
+
+            <!-- 전체 오류 메시지 -->
+            <p class="th-alert th-alert-error"
+               th:if="${#fields.hasGlobalErrors()}"
+               th:text="${#fields.globalErrors()[0]}">
+            </p>
+
+            <!-- 이름 -->
+            <div class="th-field">
+
+                <label class="th-label" for="name">
+                    이름 (실명)
+                </label>
+
+                <input class="th-input"
+                       type="text"
+                       id="name"
+                       th:field="*{name}"
+                       placeholder="이름을 입력해 주세요."
+                       required autofocus>
+
+                <p class="th-error-text"
+                   th:if="${#fields.hasErrors('name')}"
+                   th:errors="*{name}">
+                </p>
+
+            </div>
+
+            <!-- 생년월일 -->
+            <div class="th-field">
+
+                <label class="th-label" for="birthDate">
+                    생년월일
+                </label>
+
+                <input class="th-input"
+                       type="date"
+                       id="birthDate"
+                       th:field="*{birthDate}"
+                       min="1900-01-01"
+                       required>
+
+                <p class="th-error-text"
+                   th:if="${#fields.hasErrors('birthDate')}"
+                   th:errors="*{birthDate}">
+                </p>
+
+            </div>
+
+            <!-- 아이디 찾기 버튼 -->
+            <button class="th-btn th-btn-block" type="submit">
+                아이디 찾기
+            </button>
+
+        </form>
+
+        <!-- 아이디 찾기 결과 -->
+        <div class="id-find-result"
+             th:if="${emails != null}">
+
+            회원님의 아이디(이메일)는
+
+            <ul>
+                <li th:each="e : ${emails}"
+                    th:text="${e}">
+                    eh***@naver.com
+                </li>
+            </ul>
+
+        </div>
+
+        <hr class="th-divider">
+
+        <!-- 하단 링크 -->
+        <div class="th-auth-links">
+
+            <a class="th-link" th:href="@{/login}">
+                로그인
+            </a>
+
+            <span class="th-muted"> | </span>
+
+            <a class="th-link" th:href="@{/find-password}">
+                비밀번호 찾기
+            </a>
+
+            <span class="th-muted"> | </span>
+
+            <a class="th-link" th:href="@{/signup}">
+                회원가입
+            </a>
+
+        </div>
+
+        <!-- 소셜 로그인 안내 -->
+        <p class="id-find-note">
+            소셜 로그인(카카오·네이버·구글)으로 가입했다면<br>
+            해당 서비스로 로그인해 주세요.
+        </p>
+
+        <div class="th-auth-links">
+            <a class="th-link" th:href="@{/}">
+                메인 페이지로 돌아가기
+            </a>
+        </div>
+
+    </section>
+
+</main>
+
 </body>
 </html>

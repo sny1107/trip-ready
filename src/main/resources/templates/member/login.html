@@ -13,23 +13,223 @@
     <!-- 최신 기능(비밀번호 보기, 로그인 유지, 아이디/비번 찾기, 소셜 로그인)용 스타일
          나중에 member.css로 옮겨도 돼요 -->
     <style>
-        .pw-wrap { position: relative; }
-        .pw-wrap .th-input { padding-right: 40px; }
-        .pw-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-                     border: none; background: none; cursor: pointer; font-size: 16px;
-                     width: auto; margin: 0; padding: 0; }
-        .remember { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; cursor: pointer; }
-        .remember input { width: auto; }
-        .find-links { text-align: center; font-size: 13px; margin-top: 12px; }
-        .find-links a { color: #555; }
-        .social-divider { text-align: center; color: #999; margin: 20px 0 10px; font-size: 13px; }
-        .social a { display: block; text-align: center; padding: 10px; margin-top: 8px; border-radius: 6px;
-                    text-decoration: none; font-weight: bold; }
-        .social .google { border: 1px solid #ddd; color: #333; background: #fff; }
-        .social .naver  { background: #03c75a; color: #fff; }
-        .social .kakao  { background: #fee500; color: #191919; }
-        .social-note { color: #888; font-size: 12px; text-align: center; margin-top: 8px; }
-        .th-alert-error { color: #d33; }
+        /* 로그인 페이지 여백 최소화 */
+    .th-auth.login-layout {
+        margin: 0 auto;
+        padding: 20px 16px;
+        max-width: 520px;
+        min-height: calc(100dvh - 60px);
+        box-sizing: border-box;
+
+     display: flex;
+     align-items: center;
+     justify-content: center;
+}
+
+        .login-layout .th-card {
+            width: 100%;
+            max-width: 480px;
+            padding: 30px 36px;
+            margin: 0;
+            box-sizing: border-box;
+         }
+        .login-layout .th-title {
+            margin: 0 0 6px;
+            font-size: 26px;
+        }
+
+        .login-layout .th-intro {
+            margin: 0 0 18px;
+            font-size: 14px;
+        }
+
+        .login-layout .th-field {
+            margin-bottom: 12px;
+        }
+
+        .login-layout .th-label {
+            margin-bottom: 5px;
+        }
+
+        .login-layout .th-input {
+            height: 42px;
+            box-sizing: border-box;
+        }
+
+        /* 비밀번호 보기 */
+        .pw-wrap {
+            position: relative;
+        }
+
+        .pw-wrap .th-input {
+            padding-right: 40px;
+            width: 100%;
+        }
+
+        .pw-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            width: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 로그인 상태 유지 */
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 8px 0 10px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .remember input {
+            width: auto;
+        }
+
+        .login-layout form .th-btn-block {
+            min-height: 42px;
+            padding: 10px;
+            margin-top: 0;
+        }
+
+        /* 아이디 / 비밀번호 찾기 */
+        .find-links {
+            text-align: center;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+
+        .find-links a {
+            color: #555;
+        }
+
+        /* 간편 로그인 구분선 */
+        .social-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #999;
+            margin: 16px 0 12px;
+            font-size: 12px;
+        }
+
+        .social-divider::before,
+        .social-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        /* 소셜 로그인 가로 배치 */
+        .social {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .social a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 0;
+            margin: 0;
+            text-decoration: none;
+            color: #555;
+            font-size: 11px;
+            font-weight: 500;
+            background: transparent;
+        }
+
+        /* 원형 아이콘 */
+        .social-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            box-sizing: border-box;
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .social-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .social a:hover .social-icon {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+        }
+
+        .social .kakao .social-icon {
+            background: #fee500;
+        }
+
+        .social .naver .social-icon {
+            background: #03c75a;
+        }
+
+        .social .google .social-icon {
+            background: #fff;
+            border: 1px solid #ddd;
+        }
+
+        .social-note {
+            color: #888;
+            font-size: 11px;
+            line-height: 1.5;
+            text-align: center;
+            margin: 10px 0 0;
+            word-break: keep-all;
+        }
+
+        /* 하단 여백 축소 */
+        .login-layout .th-divider {
+            margin: 14px 0;
+        }
+
+        .login-layout .th-auth-links {
+            margin: 8px 0 0;
+            font-size: 13px;
+        }
+
+        .th-alert-error {
+            color: #d33;
+        }
+
+        /* 모바일 반응형 */
+        @media (max-width: 600px) {
+            .th-auth.login-layout {
+                padding: 12px;
+            }
+
+            .login-layout .th-card {
+                padding: 20px;
+            }
+
+            .social {
+                gap: 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .social-icon {
+                transition: none;
+            }
+        }
     </style>
 </head>
 
@@ -37,7 +237,7 @@
 
 <header th:replace="~{layout/header :: header}"></header>
 
-<main class="th-auth">
+<main class="th-auth login-layout">
     <section class="th-card">
 
         <h1 class="th-title">로그인</h1>
@@ -98,13 +298,87 @@
         </p>
 
         <!-- 소셜 로그인 -->
-        <p class="social-divider">또는</p>
+        <!-- 소셜 로그인 -->
+        <p class="social-divider">간편 로그인</p>
+
         <div class="social">
-            <a class="kakao"  th:href="@{/oauth2/authorization/kakao}">카카오로 시작하기</a>
-            <a class="naver"  th:href="@{/oauth2/authorization/naver}">네이버로 시작하기</a>
-            <a class="google" th:href="@{/oauth2/authorization/google}">구글로 시작하기</a>
+
+            <!-- 카카오 -->
+            <a class="kakao"
+               th:href="@{/oauth2/authorization/kakao}"
+               aria-label="카카오로 로그인">
+
+        <span class="social-icon">
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
+                <path fill="#191919"
+                      d="M12 3C5.9 3 1 6.8 1 11.5
+                         c0 3 2 5.6 5 7.1
+                         l-1 4 5-3
+                         c.7.1 1.3.2 2 .2
+                         6.1 0 11-3.8 11-8.3
+                         S18.1 3 12 3z"/>
+            </svg>
+        </span>
+
+                <span>카카오</span>
+            </a>
+
+            <!-- 네이버 -->
+            <a class="naver"
+               th:href="@{/oauth2/authorization/naver}"
+               aria-label="네이버로 로그인">
+
+        <span class="social-icon">
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
+                <path fill="#ffffff"
+                      d="M3 3h6l6 9V3h6v18h-6
+                         l-6-9v9H3z"/>
+            </svg>
+        </span>
+
+                <span>네이버</span>
+            </a>
+
+            <!-- 구글 -->
+            <a class="google"
+               th:href="@{/oauth2/authorization/google}"
+               aria-label="구글로 로그인">
+
+        <span class="social-icon">
+            <svg viewBox="0 0 48 48"
+                 aria-hidden="true">
+
+                <path fill="#4285F4"
+                      d="M44 24c0-1.5-.1-3-.4-4.5H24v8h11.2
+                         a10 10 0 0 1-4.2 6.3l6.8 5.3
+                         C41.8 35.4 44 30 44 24z"/>
+
+                <path fill="#34A853"
+                      d="M24 44c5.5 0 10.2-1.8 13.8-4.9
+                         L31 33.8c-1.9 1.3-4.3 2-7 2
+                         -5.3 0-9.8-3.6-11.4-8.4
+                         l-7 5.4A20 20 0 0 0 24 44z"/>
+
+                <path fill="#FBBC05"
+                      d="M12.6 27.4a12 12 0 0 1 0-6.8
+                         l-7-5.4a20 20 0 0 0 0 17.6z"/>
+
+                <path fill="#EA4335"
+                      d="M24 12.2c3 0 5.7 1 7.8 3.1
+                         l6-6A20 20 0 0 0 5.6 15.2
+                         l7 5.4C14.2 15.8 18.7 12.2 24 12.2z"/>
+
+            </svg>
+        </span>
+
+                <span>구글</span>
+            </a>
+
         </div>
-        <p class="social-note">소셜 계정으로 처음 시작하면 이용약관과 개인정보 수집·이용에 동의한 것으로 봅니다.</p>
+        <p class="social-note">소셜 계정으로 처음 시작하면 이용약관과 <br>
+            개인정보 수집·이용에 동의한 것으로 봅니다.</p>
 
         <hr class="th-divider">
 

@@ -13,11 +13,53 @@
     <!-- [YeaHong] 회원 탈퇴 팝업 스타일 -->
     <link rel="stylesheet" th:href="@{/css/withdraw.css}">
     <style>
+        /* [YeaHong] 메인 여행 영상 배너 */
+
+.travel-video-banner {
+    width: 100%;
+    max-width: 710px;
+    height: 180px;
+    margin: 0 auto 12px;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.travel-video-banner video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+}
+
         /* 조회 전에는 결과 영역(2~6번)을 숨김 → 조회 성공 시 travel-core.js 가 보여줌 */
         .result-hidden { display: none !important; }
+
+        /* [YeaHong] 메인 여행 배경 이미지 */
+        body.travel-main-page {
+            min-height: 100vh;
+            background: #f4f8fb;
+            position: relative;
+            isolation: isolate;
+        }
+
+        body.travel-main-page::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: url('/images/main/main-background.jpg') center center / cover no-repeat;            opacity: 0.40;
+            filter: brightness(1.20) saturate(0.75);
+            pointer-events: none;
+        }
+
+        body.travel-main-page .main-wrapper {
+            background: transparent;
+        }
     </style>
 </head>
-<body>
+<body class="travel-main-page">
 
 <!-- 공통 헤더 (Thymeleaf 실행 시 layout/header :: header 프래그먼트로 자동 교체됨) -->
 <header th:replace="~{layout/header :: header}" class="site-header">
@@ -47,6 +89,13 @@
 </header>
 
 <main class="main-wrapper">
+    <!-- [YeaHong] 메인 여행 영상 배너 -->
+    <section class="travel-video-banner">
+        <video autoplay muted loop playsinline>
+            <source th:src="@{/videos/travel-banner.mp4}"
+                    type="video/mp4">
+        </video>
+    </section>
 
     <!-- 1. 여행 조건 검색 바 -->
     <section class="search-bar-card" aria-label="여행 정보 조회">
