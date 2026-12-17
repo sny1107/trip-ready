@@ -320,7 +320,7 @@
         </div>
     </section>
 
-    <!-- 5. AI 브리핑 · 외교부 안전 정보 기반 유의사항 (추후 구현 예정 - 프론트 틀만 빈 상태로 유지) -->
+    <!-- 5. AI 브리핑 · 외교부 안전 정보 기반 유의사항 (ai-briefing.js가 /api/briefing 응답으로 채움) -->
     <section class="briefing-card" aria-label="여행 유의사항 AI 브리핑">
         <h2 id="briefingTitle" class="briefing-title">💡 여행 시 꼭 확인해야 할 유의사항 (AI 브리핑 · 외교부 안전 정보 기반)</h2>
         <div id="briefingTags" class="briefing-tags"></div>
@@ -328,7 +328,7 @@
         <p id="briefingMeta" class="briefing-meta"></p>
     </section>
 
-    <!-- 6. 유사 조건 대체 여행지 추천 (추후 구현 예정 - 프론트 틀만 빈 상태로 유지) -->
+    <!-- 6. 유사 조건 대체 여행지 추천 (ai-briefing.js가 /api/briefing 응답으로 채움) -->
     <section class="alternative-bar" aria-label="유사 조건 대체 여행지 추천">
         <span class="alternative-label">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -346,8 +346,9 @@
 
 <!-- DB 연동 여행 정보 조회 스크립트 -->
 <script th:src="@{/js/travel-core.js}" src="../../static/js/travel-core.js"></script>
-<script th:src="@{/js/travel-core.js}" src="../../static/js/travel-core.js"></script>
+<!-- AI 브리핑 · 대체 여행지 렌더링 스크립트 (travel-core.js 조회 완료 후 호출됨) -->
 <script th:src="@{/js/ai-briefing.js}" src="../../static/js/ai-briefing.js"></script>
+
 <!-- [YeaHong] 회원 탈퇴 완료 팝업 -->
 <dialog id="withdrawSuccessModal"
         class="withdraw-success-modal"
