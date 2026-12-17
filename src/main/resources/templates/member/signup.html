@@ -25,6 +25,64 @@
         .terms label.all { font-weight: bold; margin-top: 0; padding-bottom: 6px; border-bottom: 1px solid #eee; }
         .terms input[type=checkbox] { width: auto; }
         .terms details { margin: 2px 0 6px 24px; font-size: 13px; color: #555; }
+
+        /* 회원가입 전용 압축 레이아웃 */
+        .signup-layout .signup-form-panel {
+            align-self: start;
+            box-sizing: border-box;
+            padding: 16px clamp(16px, 3vw, 40px);
+            margin-top: 0;
+            min-width: 0;
+        }
+        .signup-layout .signup-form-panel .th-title { margin: 0 0 4px; }
+        .signup-layout .signup-form-panel .th-intro { margin: 0 0 10px; }
+        #signupForm { display: flex; flex-direction: column; gap: 6px; }
+        #signupForm .th-profile-upload {
+            display: grid;
+            grid-template-columns: 64px auto;
+            align-items: center;
+            justify-content: center;
+            gap: 3px 12px;
+            margin: 0 0 4px;
+            padding: 0;
+        }
+        #signupForm #preview { width: 64px; height: 64px; object-fit: cover; grid-row: span 2; }
+        #signupForm .th-profile-upload .th-muted { font-size: 11px; }
+        #signupForm .th-profile-upload .th-error-text { grid-column: 1 / -1; }
+        #signupForm .th-field {
+            display: grid;
+            grid-template-columns: 100px minmax(0, 1fr);
+            align-items: center;
+            gap: 2px 8px;
+            margin: 0;
+        }
+        #signupForm .th-field > .th-label { margin: 0; font-size: 13px; }
+        #signupForm .th-field > :not(.th-label) { grid-column: 2; min-width: 0; }
+        #signupForm .th-input { box-sizing: border-box; width: 100%; min-width: 0; height: 36px; padding: 6px 10px; font-size: 13px; }
+        #signupForm .pw-wrap .th-input { padding-right: 36px; }
+        #signupForm .th-input-row { display: flex; gap: 6px; }
+        #signupForm .th-input-row .th-input { flex: 1; }
+        #signupForm .th-btn { min-height: 36px; padding: 6px 10px; font-size: 12px; white-space: nowrap; }
+        #signupForm .th-error-text, #signupForm .th-success-text { margin: 0; font-size: 11px; line-height: 1.3; }
+        #signupForm .th-error-text:empty, #signupForm .th-success-text:empty { display: none; }
+        #signupForm .signup-identity { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+        #signupForm .section-title { margin: 4px 0 0; padding-top: 6px; font-size: 13px; }
+        #signupForm .radio-row { margin: 0; min-height: 26px; }
+        #signupForm .th-field > .th-muted { font-size: 11px; line-height: 1.3; }
+        #signupForm .terms { margin: 2px 0 0; padding: 6px 10px; font-size: 12px; }
+        #signupForm .terms label { margin-top: 3px; }
+        #signupForm .terms label.all { margin-top: 0; padding-bottom: 3px; }
+        #signupForm .terms details { margin: 0 0 2px 24px; font-size: 11px; }
+        .signup-form-panel .th-divider { margin: 8px 0; }
+        .signup-form-panel .th-auth-links { margin: 4px 0; font-size: 12px; }
+        @media (max-width: 900px) {
+            .signup-layout .signup-form-panel { width: 100%; }
+        }
+        @media (max-width: 480px) {
+            #signupForm .th-field { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+            #signupForm .th-field > :not(.th-label) { grid-column: 1; }
+            #signupForm .th-input { height: 42px; }
+        }
     </style>
 </head>
 
@@ -32,8 +90,62 @@
 
 <header th:replace="~{layout/header :: header}"></header>
 
-<main class="th-auth th-auth-wide">
-    <section class="th-card">
+<main class="signup-layout">
+
+    <!-- 왼쪽 여행 이미지 슬라이드 -->
+    <section class="signup-visual">
+
+        <div class="signup-copy">
+            <span class="signup-eyebrow">YOUR NEXT JOURNEY</span>
+
+            <h2>
+                <span>새로운 여행,</span> 설레는 시작
+            </h2>
+
+            <p>트래블비서와 함께 세상을 만나보세요.</p>
+        </div>
+
+        <div class="signup-slider">
+
+            <img class="signup-slide is-center"
+                 th:src="@{/images/signup/travel1.jpg}"
+                 alt="파리">
+
+            <img class="signup-slide is-right"
+                 th:src="@{/images/signup/travel2.jpg}"
+                 alt="산토리니">
+
+            <img class="signup-slide"
+                 th:src="@{/images/signup/travel3.jpg}"
+                 alt="스위스">
+
+            <img class="signup-slide"
+                 th:src="@{/images/signup/travel4.jpg}"
+                 alt="발리">
+
+            <img class="signup-slide is-left"
+                 th:src="@{/images/signup/travel5.jpg}"
+                 alt="코타키나발루">
+
+        </div>
+
+        <div class="signup-dots" aria-hidden="true">
+            <span class="active"></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <button type="button" id="signupSlideToggle"
+                class="signup-slide-toggle">
+            슬라이드 일시정지
+        </button>
+
+    </section>
+
+    <!-- 오른쪽 회원가입 영역 -->
+    <section class="th-card signup-form-panel">
 
         <h1 class="th-title">회원가입</h1>
         <p class="th-intro">
@@ -179,67 +291,69 @@
                 </p>
             </div>
 
-            <!-- [dev] 본인 확인 정보: 아이디·비밀번호 찾기에 사용 -->
-            <h3 class="section-title">
-                본인 확인 정보
-                <small class="th-muted">(아이디·비밀번호 찾기에 사용)</small>
-            </h3>
+            <div class="signup-identity">
+                <!-- [dev] 본인 확인 정보: 아이디·비밀번호 찾기에 사용 -->
+                <h3 class="section-title">
+                    본인 확인 정보
+                    <small class="th-muted">(아이디·비밀번호 찾기에 사용)</small>
+                </h3>
 
-            <div class="th-field">
-                <label class="th-label" for="name">이름 (실명)</label>
-                <input class="th-input" type="text" id="name"
-                       th:field="*{name}" placeholder="홍길동" required>
-                <p class="th-error-text"
-                   th:if="${#fields.hasErrors('name')}"
-                   th:errors="*{name}"></p>
-            </div>
-
-            <div class="th-field">
-                <label class="th-label" for="birthDate">생년월일</label>
-                <input class="th-input" type="date" id="birthDate"
-                       th:field="*{birthDate}" min="1900-01-01" required>
-                <p class="th-error-text"
-                   th:if="${#fields.hasErrors('birthDate')}"
-                   th:errors="*{birthDate}"></p>
-            </div>
-
-            <div class="th-field">
-                <span class="th-label">성별</span>
-                <div class="radio-row">
-                    <label th:each="g : ${genders}">
-                        <input type="radio" th:field="*{gender}" th:value="${g}" required>
-                        <span th:text="${g.label}">남</span>
-                    </label>
+                <div class="th-field">
+                    <label class="th-label" for="name">이름 (실명)</label>
+                    <input class="th-input" type="text" id="name"
+                           th:field="*{name}" placeholder="홍길동" required>
+                    <p class="th-error-text"
+                       th:if="${#fields.hasErrors('name')}"
+                       th:errors="*{name}"></p>
                 </div>
-                <p class="th-error-text"
-                   th:if="${#fields.hasErrors('gender')}"
-                   th:errors="*{gender}"></p>
-            </div>
 
-            <div class="th-field">
-                <label class="th-label" for="securityQuestion">보안 질문</label>
-                <select class="th-input" id="securityQuestion"
-                        th:field="*{securityQuestion}" required>
-                    <option value="">질문을 골라 주세요</option>
-                    <option th:each="q : ${securityQuestions}"
-                            th:value="${q}" th:text="${q.label}">나의 보물 1호는?</option>
-                </select>
-                <p class="th-error-text"
-                   th:if="${#fields.hasErrors('securityQuestion')}"
-                   th:errors="*{securityQuestion}"></p>
-            </div>
+                <div class="th-field">
+                    <label class="th-label" for="birthDate">생년월일</label>
+                    <input class="th-input" type="date" id="birthDate"
+                           th:field="*{birthDate}" min="1900-01-01" required>
+                    <p class="th-error-text"
+                       th:if="${#fields.hasErrors('birthDate')}"
+                       th:errors="*{birthDate}"></p>
+                </div>
 
-            <div class="th-field">
-                <label class="th-label" for="securityAnswer">보안 질문 답</label>
-                <input class="th-input" type="text" id="securityAnswer"
-                       th:field="*{securityAnswer}" maxlength="50"
-                       autocomplete="off" required>
-                <span class="th-muted">
+                <div class="th-field">
+                    <span class="th-label">성별</span>
+                    <div class="radio-row">
+                        <label th:each="g : ${genders}">
+                            <input type="radio" th:field="*{gender}" th:value="${g}" required>
+                            <span th:text="${g.label}">남</span>
+                        </label>
+                    </div>
+                    <p class="th-error-text"
+                       th:if="${#fields.hasErrors('gender')}"
+                       th:errors="*{gender}"></p>
+                </div>
+
+                <div class="th-field">
+                    <label class="th-label" for="securityQuestion">보안 질문</label>
+                    <select class="th-input" id="securityQuestion"
+                            th:field="*{securityQuestion}" required>
+                        <option value="">질문을 골라 주세요</option>
+                        <option th:each="q : ${securityQuestions}"
+                                th:value="${q}" th:text="${q.label}">나의 보물 1호는?</option>
+                    </select>
+                    <p class="th-error-text"
+                       th:if="${#fields.hasErrors('securityQuestion')}"
+                       th:errors="*{securityQuestion}"></p>
+                </div>
+
+                <div class="th-field">
+                    <label class="th-label" for="securityAnswer">보안 질문 답</label>
+                    <input class="th-input" type="text" id="securityAnswer"
+                           th:field="*{securityAnswer}" maxlength="50"
+                           autocomplete="off" required>
+                    <span class="th-muted">
                     띄어쓰기와 영어 대소문자는 구분하지 않아요. 비밀번호를 찾을 때 똑같이 입력해야 해요.
                 </span>
-                <p class="th-error-text"
-                   th:if="${#fields.hasErrors('securityAnswer')}"
-                   th:errors="*{securityAnswer}"></p>
+                    <p class="th-error-text"
+                       th:if="${#fields.hasErrors('securityAnswer')}"
+                       th:errors="*{securityAnswer}"></p>
+                </div>
             </div>
 
             <!-- 약관 동의 (둘 다 필수) -->
@@ -397,6 +511,8 @@
         $('preview').src = previewUrl || '/images/default-profile.png';
     });
 </script>
+
+<script th:src="@{/js/signup.js}"></script>
 
 </body>
 </html>

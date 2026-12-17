@@ -415,3 +415,298 @@
         grid-column: span 1;
     }
 }
+
+/* =========================================
+   [YeaHong] 관리자 공통 디자인 개선
+   ========================================= */
+
+.adm-body {
+    background-color: #f2f6f9;
+}
+
+.adm-container {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px;
+}
+
+/* 관리자 사이드바 */
+.adm-sidebar {
+    background-color: #1b3382;
+    border: none;
+    border-radius: 14px;
+    padding: 20px 14px;
+    box-shadow: 0 4px 16px rgba(27, 51, 130, 0.12);
+}
+
+.adm-sidebar-header {
+    padding: 8px 8px 18px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.adm-sidebar-title {
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.adm-sidebar-sub {
+    color: #b8c9ed;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.adm-menu-list {
+    gap: 8px;
+}
+
+.adm-menu-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #ffffff;
+    padding: 13px 12px;
+    font-size: 13px;
+    transition: background-color 0.2s;
+}
+
+.adm-menu-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.adm-menu-btn.is-active {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #1b3382;
+    font-weight: 700;
+}
+
+.adm-menu-sep {
+    border-color: rgba(255, 255, 255, 0.2);
+    margin: 8px 0;
+}
+
+/* 관리자 공통 카드 */
+.adm-page-head,
+.adm-box,
+.adm-main--empty {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+}
+
+.adm-subbox {
+    border-radius: 10px;
+}
+
+/* 입력창 */
+.adm-input,
+.adm-textarea {
+    border-radius: 8px;
+    border-color: #d5dce5;
+}
+
+.adm-input {
+    height: 40px;
+}
+
+.adm-input:focus,
+.adm-textarea:focus {
+    border-color: #1b3382;
+    box-shadow: 0 0 0 3px rgba(27, 51, 130, 0.08);
+}
+
+/* 공통 버튼 */
+.adm-btn {
+    border-radius: 8px;
+    height: 40px;
+}
+
+.adm-btn--primary {
+    background-color: #1b3382;
+    border-color: #1b3382;
+}
+
+/* 테이블 */
+.adm-table th,
+.adm-table td {
+    border: none;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px;
+}
+
+.adm-table th {
+    background-color: #f1f5f9;
+}
+
+.adm-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 960px) {
+    .adm-container {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+}
+/* =========================================
+   [YeaHong] 여행 정보 관리자 화면 디자인
+   ========================================= */
+
+/* 페이지 제목 */
+.adm-page-title {
+    color: #1b3382;
+    font-size: 24px;
+}
+
+/* 섹션 제목 */
+.adm-box-title {
+    color: #1b3382;
+    font-size: 17px;
+}
+
+.adm-box-head {
+    border-bottom-color: #e2e8f0;
+}
+
+/* 직접 입력 영역 */
+.adm-subbox {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+    gap: 14px;
+}
+
+/* API 자동 수집 영역 */
+.adm-subbox--readonly {
+    background-color: #f5f7fa;
+    border: 1px dashed #cbd5e1;
+}
+
+/* 입력 권한 표시 */
+.adm-tag {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.adm-tag--lock {
+    background-color: #e2e8f0;
+    color: #64748b;
+}
+
+.adm-tag--edit {
+    background-color: #e8eefb;
+    color: #1b3382;
+}
+
+/* 읽기 전용 입력창 */
+.adm-input[readonly],
+.adm-input:disabled {
+    background-color: #edf0f5;
+    border-color: #e2e8f0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* 입력창 안내 문구 */
+.adm-input::placeholder,
+.adm-textarea::placeholder {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* 체크박스 */
+.adm-checkbox-label input {
+    accent-color: #1b3382;
+    width: 16px;
+    height: 16px;
+}
+
+/* 세부 항목 제목 */
+.adm-section-caption {
+    color: #1b3382;
+    font-size: 14px;
+}
+
+/* 등록 버튼 */
+.adm-subbox .adm-btn--primary {
+    padding: 0 22px;
+    border-radius: 8px;
+    white-space: normal;
+    height: auto;
+    min-height: 40px;
+}
+
+/* 모바일 대응 */
+@media (max-width: 600px) {
+    .adm-subbox {
+        padding: 12px;
+    }
+
+    .adm-subbox .adm-btn--primary {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   [YeaHong] 국가 및 지역 정보 관리 디자인
+   ========================================= */
+
+/* API 재동기화 버튼 */
+#countryManagePanel .adm-box-head .adm-btn,
+#cityManagePanel .adm-box-head .adm-btn {
+    background-color: #e8eefb;
+    border: 1px solid #d5dff5;
+    color: #1b3382;
+    border-radius: 8px;
+    height: auto;
+    min-height: 40px;
+    padding: 10px 16px;
+}
+
+#countryManagePanel .adm-box-head .adm-btn:hover,
+#cityManagePanel .adm-box-head .adm-btn:hover {
+    background-color: #dbe5fa;
+}
+
+/* 공항 노선 테이블 */
+#cityManagePanel .adm-table-wrap {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+#cityManagePanel .adm-table {
+    min-width: 700px;
+}
+
+#cityManagePanel .adm-table th {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+    text-align: center;
+    padding: 12px 8px;
+}
+
+#cityManagePanel .adm-table td {
+    text-align: center;
+    padding: 10px 8px;
+}
+
+#cityManagePanel .adm-table td.is-readonly {
+    background-color: #f5f7fa;
+    color: #64748b;
+}
+
+#cityManagePanel .adm-table .adm-input {
+    min-width: 90px;
+    text-align: center;
+}
+
+#cityManagePanel .adm-table tbody tr:last-child td {
+    border-bottom: none;
+}
