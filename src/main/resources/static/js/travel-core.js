@@ -11,6 +11,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchForm = document.getElementById('travelSearchForm');
     const searchBtn = searchForm ? searchForm.querySelector('.btn-search') : null;
 
+    // 로그인 여부 (maintravel.html 의 data-logged-in). 비로그인이면 조회·탭 클릭 시 로그인 화면으로 이동
+    const isLoggedIn = searchForm ? searchForm.dataset.loggedIn === 'true' : false;
+    const goToLogin = () => { window.location.href = '/login'; };
+
     const summaryCard = document.querySelector('.summary-card');
     const filterTabs = document.querySelectorAll('.filter-tab');
     const telecomOptions = document.querySelectorAll('.telecom-option');
@@ -222,6 +226,12 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const response = await fetch(`/api/travel/info?${params.toString()}`);
 
+            // 로그인이 풀린 상태(세션 만료 등)면 서버가 401 → 로그인 화면으로
+            if (response.status === 401) {
+                goToLogin();
+                return;
+            }
+
             if (!response.ok) {
                 const msg = await extractErrorMessage(response, '여행 정보를 조회하지 못했습니다.');
                 throw new Error(msg);
@@ -420,17 +430,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
     searchForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!isLoggedIn) {
+            goToLogin();
+            return;
+        }
         fetchAndRenderTravelInfo();
     });
 
     filterTabs.forEach((tab) => {
         tab.addEventListener('click', () => {
+            if (!isLoggedIn) {
+                goToLogin();
+                return;
+            }
             updateTelecomRecommendation(tab.dataset.filter);
         });
     });
 
     telecomOptions.forEach((card) => {
         card.addEventListener('click', () => {
+            if (!isLoggedIn) {
+                goToLogin();
+                return;
+            }
             telecomOptions.forEach((c) => c.classList.remove('is-recommended'));
             card.classList.add('is-recommended');
         });
