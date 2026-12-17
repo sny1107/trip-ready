@@ -22,4 +22,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findAllByNameAndBirthDate(String name, LocalDate birthDate);
 
     Optional<User> findByProviderAndProviderId(AuthProvider provider, String providerId);
+
+    // ===== 관리자 페이지 =====
+
+    /** 남은 관리자 수 확인용 (마지막 관리자 권한 회수 방지) */
+    long countByRole(Role role);                  // ← 추가
+
+    /** 최근 가입 순 회원 목록 */
+    List<User> findAllByOrderByIdDesc();          // ← 추가
 }

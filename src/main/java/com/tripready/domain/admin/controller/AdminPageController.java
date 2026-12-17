@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
  * 관리자 페이지 뷰 컨트롤러 (/admin)
  * - /admin 및 /admin/travel/add : 서비스 국가 및 지역 추가 대시보드
  * - /admin/travel/manage        : 서비스 및 지역의 정보 조회 및 수정 대시보드
- * - /admin/members, /accounts : 다른 팀원 구현용 빈 화면
+ * - /admin/members, /admin/accounts : 회원 관리 · 관리자 계정 관리 (AdminMemberController, 담당: HoonJang)
  * - /admin/notices : 공지사항 관리 (AdminNoticeController, 담당: DoYo)
  */
 @Controller
@@ -26,17 +26,5 @@ public class AdminPageController {
     public String travelManagePage(Model model) {
         model.addAttribute("activeMenu", "travel-manage");
         return "admin/travel-manage";
-    }
-
-    @GetMapping("/members")
-    public String membersPlaceholderPage(Model model) {
-        model.addAttribute("activeMenu", "members");
-        return "admin/members";
-    }
-
-    @GetMapping("/accounts")
-    public String accountsPlaceholderPage(Model model) {
-        model.addAttribute("activeMenu", "accounts");
-        return "admin/accounts";
     }
 }
