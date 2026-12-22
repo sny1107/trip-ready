@@ -100,9 +100,9 @@ public class AdminTravelPersistenceService {
 
         ApiManagedCountryInfo apiInfo = new ApiManagedCountryInfo(
                 country.getVisaFreeDays(),
-                country.getVisaSummary(),
+                sanitizeApiText(country.getVisaSummary()),
                 country.getTravelAlertLevel(),
-                country.getTravelAlertRemark(),
+                sanitizeApiText(country.getTravelAlertRemark()),
                 country.getDangMapUrl(),
                 rate != null ? rate.getKrwPerUnit() : null,
                 rate != null ? rate.getBaseUnit() : null,
@@ -607,6 +607,16 @@ public class AdminTravelPersistenceService {
 
     private String asString(Object val) {
         return val instanceof String s ? s : null;
+    }
+
+    private String sanitizeApiText(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return raw;
+        }
+        return raw
+                .replaceAll("\\s*(?:\\\\r\\\\n|\\\\n|\\\\r|\\r\\n|\\n|\\r)+\\s*", " / ")
+                .replaceAll("\\s{2,}", " ")
+                .trim();
     }
 
     private record TelecomRow(

@@ -54,9 +54,49 @@
     margin-bottom: 0;
 }
 
-/* 체류 기간 최대 3자리 입력 여유 */
+/* 체류 기간 최대 3자리 입력 여유 및 우측 증감 버튼 */
+.stay-input-box {
+    padding-right: 4px;
+}
+
 .stay-number-input {
     width: 30px;
+}
+
+.stay-stepper {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.stay-step-btn {
+    width: 20px;
+    height: 14px;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #6b7280;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.stay-step-btn:hover {
+    background-color: #eef2ff;
+    color: #1e3a8a;
+}
+
+.stay-step-btn:active {
+    background-color: #dbeafe;
+}
+
+.stay-step-btn svg {
+    width: 11px;
+    height: 11px;
 }
 
 .btn-search:disabled {
