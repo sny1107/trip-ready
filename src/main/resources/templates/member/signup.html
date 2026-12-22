@@ -90,61 +90,9 @@
 
 <header th:replace="~{layout/header :: header}"></header>
 
-<main class="signup-layout">
+<main class="signup-layout signup-centered">
 
-    <!-- 왼쪽 여행 이미지 슬라이드 -->
-    <section class="signup-visual">
-
-        <div class="signup-copy">
-            <span class="signup-eyebrow">YOUR NEXT JOURNEY</span>
-
-            <h2>
-                <span>새로운 여행,</span> 설레는 시작
-            </h2>
-
-            <p>트래블비서와 함께 세상을 만나보세요.</p>
-        </div>
-
-        <div class="signup-slider">
-
-            <img class="signup-slide is-center"
-                 th:src="@{/images/signup/travel1.jpg}"
-                 alt="파리">
-
-            <img class="signup-slide is-right"
-                 th:src="@{/images/signup/travel2.jpg}"
-                 alt="산토리니">
-
-            <img class="signup-slide"
-                 th:src="@{/images/signup/travel3.jpg}"
-                 alt="스위스">
-
-            <img class="signup-slide"
-                 th:src="@{/images/signup/travel4.jpg}"
-                 alt="발리">
-
-            <img class="signup-slide is-left"
-                 th:src="@{/images/signup/travel5.jpg}"
-                 alt="코타키나발루">
-
-        </div>
-
-        <div class="signup-dots" aria-hidden="true">
-            <span class="active"></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-        </div>
-
-        <button type="button" id="signupSlideToggle"
-                class="signup-slide-toggle">
-            슬라이드 일시정지
-        </button>
-
-    </section>
-
-    <!-- 오른쪽 회원가입 영역 -->
+    <!-- 중앙 회원가입 영역 -->
     <section class="th-card signup-form-panel">
 
         <h1 class="th-title">회원가입</h1>

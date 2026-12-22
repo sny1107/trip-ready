@@ -230,6 +230,25 @@
                 transition: none;
             }
         }
+        /* 로그인 좌우 분할 레이아웃 */
+        .th-auth.login-layout.login-split {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            width: 100%;
+            max-width: none;
+            padding: 0;
+            margin: 0;
+            align-items: center;
+            background: #fff;
+        }
+        .login-split > .th-card {
+            width: calc(100% - 32px);
+            margin: 24px auto;
+            justify-self: center;
+        }
+        @media (max-width: 900px) {
+            .th-auth.login-layout.login-split { grid-template-columns: minmax(0, 1fr); }
+        }
     </style>
 </head>
 
@@ -237,7 +256,60 @@
 
 <header th:replace="~{layout/header :: header}"></header>
 
-<main class="th-auth login-layout">
+<main class="th-auth login-layout login-split">
+    <!-- 왼쪽 여행 이미지 슬라이드 -->
+    <section class="signup-visual">
+
+        <div class="signup-copy">
+            <span class="signup-eyebrow">YOUR NEXT JOURNEY</span>
+
+            <h2>
+                <span>새로운 여행,</span> 설레는 시작
+            </h2>
+
+            <p>트래블비서와 함께 세상을 만나보세요.</p>
+        </div>
+
+        <div class="signup-slider">
+
+            <img class="signup-slide is-center"
+                 th:src="@{/images/signup/travel1.jpg}"
+                 alt="파리">
+
+            <img class="signup-slide is-right"
+                 th:src="@{/images/signup/travel2.jpg}"
+                 alt="산토리니">
+
+            <img class="signup-slide"
+                 th:src="@{/images/signup/travel3.jpg}"
+                 alt="스위스">
+
+            <img class="signup-slide"
+                 th:src="@{/images/signup/travel4.jpg}"
+                 alt="발리">
+
+            <img class="signup-slide is-left"
+                 th:src="@{/images/signup/travel5.jpg}"
+                 alt="코타키나발루">
+
+        </div>
+
+        <div class="signup-dots" aria-hidden="true">
+            <span class="active"></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+
+        <button type="button" id="signupSlideToggle"
+                class="signup-slide-toggle">
+            슬라이드 일시정지
+        </button>
+
+    </section>
+
+
     <section class="th-card">
 
         <h1 class="th-title">로그인</h1>
@@ -433,6 +505,40 @@
             btn.setAttribute('aria-label', visible ? '비밀번호 보기' : '비밀번호 숨기기');
         });
     });
+</script>
+
+<script>
+    // 여행 이미지 슬라이드 (로그인 전용)
+    (() => {
+        const slides = [...document.querySelectorAll('.login-split .signup-slide')];
+        const dots = [...document.querySelectorAll('.login-split .signup-dots span')];
+        const toggle = document.getElementById('signupSlideToggle');
+        if (!slides.length || !toggle) return;
+        let current = 0;
+        let timer = null;
+        function render() {
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('is-center', i === current);
+                slide.classList.toggle('is-left', i === (current - 1 + slides.length) % slides.length);
+                slide.classList.toggle('is-right', i === (current + 1) % slides.length);
+            });
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+        }
+        function start() {
+            if (timer !== null) return;
+            timer = setInterval(() => { current = (current + 1) % slides.length; render(); }, 2000);
+            toggle.textContent = '슬라이드 일시정지';
+        }
+        function stop() {
+            clearInterval(timer);
+            timer = null;
+            toggle.textContent = '슬라이드 재생';
+        }
+        toggle.addEventListener('click', () => timer === null ? start() : stop());
+        render();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) stop();
+        else start();
+    })();
 </script>
 
 </body>
