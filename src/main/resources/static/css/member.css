@@ -754,3 +754,16 @@
         font-size: 12px;
     }
 }
+
+/* 회원가입 슬라이드 이동: 회원가입 폼 중앙 정렬 */
+.signup-layout.signup-centered {
+    grid-template-columns: minmax(0, 1fr);
+}
+.signup-centered .signup-form-panel {
+    justify-self: center;
+}
+.login-split .signup-visual {
+    position: static;
+    min-width: 0;
+    align-self: stretch;
+}
