@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 - 회원 관리</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
+    <link rel="stylesheet" th:href="@{/css/admin-custom.css}" href="../../static/css/admin-custom.css">
+    <link rel="stylesheet" th:href="@{/css/admin-member.css}" href="../../static/css/admin-member.css">
+</head>
+<body class="adm-body">
+<div th:replace="~{layout/header :: header}"></div>
+<div class="adm-container">
+    <div th:replace="~{admin/sidebar :: sidebar(${activeMenu})}"></div>
+
+    <main class="adm-main am-main">
+        <header class="am-page-head">
+            <h1 class="am-title">회원 관리</h1>
+            <p class="am-desc">가입한 회원을 확인하고, 문제가 있는 회원을 제재하거나 계정을 삭제할 수 있습니다.</p>
+        </header>
+
+        <!-- 처리 결과 안내 (redirect 후 한 번만 표시) -->
+        <p th:if="${message}" class="am-alert am-alert--ok" th:text="${message}"></p>
+        <p th:if="${error}" class="am-alert am-alert--error" th:text="${error}"></p>
+
+        <!-- 통계 -->
+        <div class="am-stats">
+            <div class="am-stat"><span>전체 회원</span><strong th:text="${totalCount}">0</strong></div>
+            <div class="am-stat"><span>일반(이메일) 가입</span><strong th:text="${localCount}">0</strong></div>
+            <div class="am-stat"><span>소셜 가입</span><strong th:text="${socialCount}">0</strong></div>
+            <div class="am-stat am-stat--warn"><span>제재 중</span><strong th:text="${suspendedCount}">0</strong></div>
+        </div>
+
+        <!-- 탭: 전체 / 일반 / 소셜 -->
+        <nav class="am-tabs" aria-label="회원 가입 방법 필터">
+            <a th:href="@{/admin/members(type='all')}" th:classappend="${type == 'all'} ? 'is-active'">
+                전체<span th:text="${totalCount}">0</span>
+            </a>
+            <a th:href="@{/admin/members(type='local')}" th:classappend="${type == 'local'} ? 'is-active'">
+                일반 회원<span th:text="${localCount}">0</span>
+            </a>
+            <a th:href="@{/admin/members(type='social')}" th:classappend="${type == 'social'} ? 'is-active'">
+                소셜 회원<span th:text="${socialCount}">0</span>
+            </a>
+        </nav>
+
+        <!-- 회원 목록 -->
+        <div class="am-table-wrap">
+            <table class="am-table">
+                <thead>
+                <tr>
+                    <th>회원</th>
+                    <th>이름</th>
+                    <th>가입 방법</th>
+                    <th>권한</th>
+                    <th>상태</th>
+                    <th>가입일</th>
+                    <th class="am-col-actions">관리</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${members}" th:classappend="${!m.enabled()} ? 'is-suspended'">
+                    <!-- 프로필 사진 + 닉네임 + 이메일 -->
+                    <td>
+                        <div class="am-user">
+                            <img class="am-avatar" th:src="@{${m.profileImage()}}" alt="" loading="lazy">
+                            <div>
+                                <strong th:text="${m.nickname()}">닉네임</strong>
+                                <span class="am-sub" th:text="${m.email()}">email@example.com</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td th:text="${m.name() != null} ? ${m.name()} : '-'">-</td>
+
+                    <!-- 가입 방법 -->
+                    <td th:switch="${m.provider().name()}">
+                        <span th:case="'GOOGLE'" class="am-badge am-badge--google">구글</span>
+                        <span th:case="'NAVER'" class="am-badge am-badge--naver">네이버</span>
+                        <span th:case="'KAKAO'" class="am-badge am-badge--kakao">카카오</span>
+                        <span th:case="'LOCAL'" class="am-badge">이메일</span>
+                        <span th:case="*" class="am-badge" th:text="${m.provider().name()}">기타</span>
+                    </td>
+
+                    <!-- 권한 -->
+                    <td>
+                        <span th:if="${m.isAdmin()}" class="am-badge am-badge--admin">관리자</span>
+                        <span th:unless="${m.isAdmin()}" class="am-badge">일반</span>
+                    </td>
+
+                    <!-- 상태 -->
+                    <td>
+                        <span th:if="${m.enabled()}" class="am-badge am-badge--active">정상</span>
+                        <span th:unless="${m.enabled()}" class="am-badge am-badge--suspended">제재 중</span>
+                    </td>
+
+                    <td th:text="${#temporals.format(m.createdAt(), 'yyyy-MM-dd')}">2026-12-17</td>
+
+                    <!-- 관리 버튼 -->
+                    <td class="am-col-actions">
+                        <span th:if="${m.id() == loginUserId}" class="am-muted">본인 계정</span>
+
+                        <span th:if="${m.id() != loginUserId and m.isAdmin()}" class="am-muted">
+                            관리자 (권한 회수 후 관리 가능)
+                        </span>
+
+                        <div th:if="${m.id() != loginUserId and !m.isAdmin()}" class="am-actions">
+                            <!-- 제재 -->
+                            <form th:if="${m.enabled()}" method="post"
+                                  th:action="@{/admin/members/{id}/suspend(id=${m.id()})}"
+                                  th:data-confirm="|${m.nickname()} 회원을 제재할까요? 제재하면 로그인할 수 없습니다.|">
+                                <input type="hidden" name="type" th:value="${type}">
+                                <button type="submit" class="am-btn am-btn--warn">제재</button>
+                            </form>
+
+                            <!-- 제재 해제 -->
+                            <form th:unless="${m.enabled()}" method="post"
+                                  th:action="@{/admin/members/{id}/activate(id=${m.id()})}"
+                                  th:data-confirm="|${m.nickname()} 회원의 제재를 해제할까요?|">
+                                <input type="hidden" name="type" th:value="${type}">
+                                <button type="submit" class="am-btn am-btn--ok">제재 해제</button>
+                            </form>
+
+                            <!-- 계정 삭제 -->
+                            <form method="post"
+                                  th:action="@{/admin/members/{id}/delete(id=${m.id()})}"
+                                  th:data-confirm="|${m.nickname()} 회원의 계정을 삭제할까요? 삭제하면 되돌릴 수 없습니다.|">
+                                <input type="hidden" name="type" th:value="${type}">
+                                <button type="submit" class="am-btn am-btn--danger">계정 삭제</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(members)}">
+                    <td colspan="7" class="am-empty">해당하는 회원이 없습니다.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<!-- 제재 · 삭제 전 확인창 -->
+<script>
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (!confirm(form.dataset.confirm)) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
+</body>
+</html>

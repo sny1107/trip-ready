@@ -1,0 +1,712 @@
+/* ============================================================================
+ * Admin Custom Stylesheet (admin-custom.css)
+ * 영역과 입력 권한(API 읽기 전용 vs 직접 작성·수정)이 깔끔하게 구분되는 기능형 레이아웃
+ * ============================================================================ */
+
+.adm-body {
+    margin: 0;
+    background-color: #f1f5f9;
+    color: #1e293b;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.adm-body *,
+.adm-body *::before,
+.adm-body *::after {
+    box-sizing: border-box;
+}
+
+.adm-body [hidden] {
+    display: none !important;
+}
+
+.adm-container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 20px 24px 48px;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+/* 좌측 사이드바 */
+.adm-sidebar {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 16px;
+}
+
+.adm-sidebar-header {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 2px solid #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.adm-sidebar-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.adm-sidebar-sub {
+    font-size: 11px;
+    color: #64748b;
+    letter-spacing: 0.04em;
+}
+
+.adm-menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.adm-menu-btn {
+    display: block;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background-color: #f8fafc;
+    color: #1e293b;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: left;
+}
+
+.adm-menu-btn:hover {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
+}
+
+.adm-menu-btn.is-active {
+    background-color: #1e3a8a;
+    border-color: #1e3a8a;
+    color: #ffffff;
+}
+
+.adm-menu-sep {
+    border: 0;
+    border-top: 1px solid #e2e8f0;
+    margin: 4px 0;
+}
+
+/* 우측 메인 영역 */
+.adm-main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.adm-main--empty {
+    min-height: 540px;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+}
+
+.adm-page-head {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 16px 20px;
+}
+
+.adm-page-title {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.adm-page-desc {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+}
+
+/* 섹션 박스 */
+.adm-box {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.adm-box-head {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.adm-box-head--between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.adm-box-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* 서브 구역 (읽기 전용 vs 작성 가능) */
+.adm-subbox {
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 16px;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.adm-subbox--readonly {
+    background-color: #f1f5f9;
+    border-style: dashed;
+    border-color: #94a3b8;
+}
+
+.adm-subbox-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.adm-subbox-note {
+    font-size: 12.5px;
+    color: #475569;
+}
+
+.adm-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.adm-tag--lock {
+    background-color: #475569;
+    color: #ffffff;
+}
+
+.adm-tag--edit {
+    background-color: #1e3a8a;
+    color: #ffffff;
+}
+
+/* 그리드 & 입력 폼 */
+.adm-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.adm-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.adm-span-2 {
+    grid-column: span 2;
+}
+
+.adm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.adm-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.adm-input,
+.adm-textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #94a3b8;
+    border-radius: 3px;
+    background-color: #ffffff;
+    color: #0f172a;
+    font: inherit;
+    font-size: 13.5px;
+}
+
+.adm-input {
+    height: 36px;
+}
+
+.adm-textarea {
+    resize: vertical;
+}
+
+.adm-input:focus,
+.adm-textarea:focus {
+    outline: none;
+    border-color: #1e3a8a;
+}
+
+.adm-input[readonly],
+.adm-input:disabled {
+    background-color: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #475569;
+    cursor: not-allowed;
+}
+
+.adm-checkbox-wrap {
+    justify-content: flex-end;
+    padding-bottom: 6px;
+}
+
+.adm-checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e293b;
+    cursor: pointer;
+}
+
+.adm-divider {
+    border-top: 1px solid #e2e8f0;
+    margin: 4px 0;
+}
+
+.adm-section-caption {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+}
+
+/* 테이블 */
+.adm-table-wrap {
+    overflow-x: auto;
+}
+
+.adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.adm-table th,
+.adm-table td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+}
+
+.adm-table th {
+    background-color: #e2e8f0;
+    color: #1e293b;
+    font-weight: 700;
+}
+
+.adm-table td.is-readonly {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.adm-status-ok {
+    color: #15803d;
+    font-weight: 700;
+}
+
+.adm-status-wait {
+    color: #64748b;
+}
+
+/* 버튼 & 알림 메시지 */
+.adm-btn-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.adm-btn {
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid #1e3a8a;
+    border-radius: 3px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.adm-btn--primary {
+    background-color: #1e3a8a;
+    color: #ffffff;
+}
+
+.adm-btn--primary:hover {
+    background-color: #172e6e;
+}
+
+.adm-btn--secondary {
+    background-color: #f8fafc;
+    border-color: #64748b;
+    color: #1e293b;
+}
+
+.adm-btn--secondary:hover {
+    background-color: #e2e8f0;
+}
+
+.adm-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.adm-msg {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    font-size: 13px;
+}
+
+.adm-msg.is-success {
+    background-color: #f0fdf4;
+    border-color: #86efac;
+    color: #166534;
+}
+
+.adm-msg.is-error {
+    background-color: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+}
+
+@media (max-width: 960px) {
+    .adm-container {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-grid-3,
+    .adm-grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .adm-span-2 {
+        grid-column: span 1;
+    }
+}
+
+/* =========================================
+   [YeaHong] 관리자 공통 디자인 개선
+   ========================================= */
+
+.adm-body {
+    background-color: #f2f6f9;
+}
+
+.adm-container {
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px;
+}
+
+/* 관리자 사이드바 */
+.adm-sidebar {
+    background-color: #1b3382;
+    border: none;
+    border-radius: 14px;
+    padding: 20px 14px;
+    box-shadow: 0 4px 16px rgba(27, 51, 130, 0.12);
+}
+
+.adm-sidebar-header {
+    padding: 8px 8px 18px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.adm-sidebar-title {
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.adm-sidebar-sub {
+    color: #b8c9ed;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.adm-menu-list {
+    gap: 8px;
+}
+
+.adm-menu-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #ffffff;
+    padding: 13px 12px;
+    font-size: 13px;
+    transition: background-color 0.2s;
+}
+
+.adm-menu-btn:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+.adm-menu-btn.is-active {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: #1b3382;
+    font-weight: 700;
+}
+
+.adm-menu-sep {
+    border-color: rgba(255, 255, 255, 0.2);
+    margin: 8px 0;
+}
+
+/* 관리자 공통 카드 */
+.adm-page-head,
+.adm-box,
+.adm-main--empty {
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.03);
+}
+
+.adm-subbox {
+    border-radius: 10px;
+}
+
+/* 입력창 */
+.adm-input,
+.adm-textarea {
+    border-radius: 8px;
+    border-color: #d5dce5;
+}
+
+.adm-input {
+    height: 40px;
+}
+
+.adm-input:focus,
+.adm-textarea:focus {
+    border-color: #1b3382;
+    box-shadow: 0 0 0 3px rgba(27, 51, 130, 0.08);
+}
+
+/* 공통 버튼 */
+.adm-btn {
+    border-radius: 8px;
+    height: 40px;
+}
+
+.adm-btn--primary {
+    background-color: #1b3382;
+    border-color: #1b3382;
+}
+
+/* 테이블 */
+.adm-table th,
+.adm-table td {
+    border: none;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px;
+}
+
+.adm-table th {
+    background-color: #f1f5f9;
+}
+
+.adm-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 960px) {
+    .adm-container {
+        grid-template-columns: 1fr;
+        padding: 16px;
+    }
+}
+/* =========================================
+   [YeaHong] 여행 정보 관리자 화면 디자인
+   ========================================= */
+
+/* 페이지 제목 */
+.adm-page-title {
+    color: #1b3382;
+    font-size: 24px;
+}
+
+/* 섹션 제목 */
+.adm-box-title {
+    color: #1b3382;
+    font-size: 17px;
+}
+
+.adm-box-head {
+    border-bottom-color: #e2e8f0;
+}
+
+/* 직접 입력 영역 */
+.adm-subbox {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+    gap: 14px;
+}
+
+/* API 자동 수집 영역 */
+.adm-subbox--readonly {
+    background-color: #f5f7fa;
+    border: 1px dashed #cbd5e1;
+}
+
+/* 입력 권한 표시 */
+.adm-tag {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.adm-tag--lock {
+    background-color: #e2e8f0;
+    color: #64748b;
+}
+
+.adm-tag--edit {
+    background-color: #e8eefb;
+    color: #1b3382;
+}
+
+/* 읽기 전용 입력창 */
+.adm-input[readonly],
+.adm-input:disabled {
+    background-color: #edf0f5;
+    border-color: #e2e8f0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* 입력창 안내 문구 */
+.adm-input::placeholder,
+.adm-textarea::placeholder {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* 체크박스 */
+.adm-checkbox-label input {
+    accent-color: #1b3382;
+    width: 16px;
+    height: 16px;
+}
+
+/* 세부 항목 제목 */
+.adm-section-caption {
+    color: #1b3382;
+    font-size: 14px;
+}
+
+/* 등록 버튼 */
+.adm-subbox .adm-btn--primary {
+    padding: 0 22px;
+    border-radius: 8px;
+    white-space: normal;
+    height: auto;
+    min-height: 40px;
+}
+
+/* 모바일 대응 */
+@media (max-width: 600px) {
+    .adm-subbox {
+        padding: 12px;
+    }
+
+    .adm-subbox .adm-btn--primary {
+        width: 100%;
+    }
+}
+
+/* =========================================
+   [YeaHong] 국가 및 지역 정보 관리 디자인
+   ========================================= */
+
+/* API 재동기화 버튼 */
+#countryManagePanel .adm-box-head .adm-btn,
+#cityManagePanel .adm-box-head .adm-btn {
+    background-color: #e8eefb;
+    border: 1px solid #d5dff5;
+    color: #1b3382;
+    border-radius: 8px;
+    height: auto;
+    min-height: 40px;
+    padding: 10px 16px;
+}
+
+#countryManagePanel .adm-box-head .adm-btn:hover,
+#cityManagePanel .adm-box-head .adm-btn:hover {
+    background-color: #dbe5fa;
+}
+
+/* 공항 노선 테이블 */
+#cityManagePanel .adm-table-wrap {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+#cityManagePanel .adm-table {
+    min-width: 700px;
+}
+
+#cityManagePanel .adm-table th {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-size: 12px;
+    text-align: center;
+    padding: 12px 8px;
+}
+
+#cityManagePanel .adm-table td {
+    text-align: center;
+    padding: 10px 8px;
+}
+
+#cityManagePanel .adm-table td.is-readonly {
+    background-color: #f5f7fa;
+    color: #64748b;
+}
+
+#cityManagePanel .adm-table .adm-input {
+    min-width: 90px;
+    text-align: center;
+}
+
+#cityManagePanel .adm-table tbody tr:last-child td {
+    border-bottom: none;
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${notice.title} + ' - 공지사항 | 트래블비서'">공지사항 | 트래블비서</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}" href="../../static/css/common.css">
+    <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
+    <link rel="stylesheet" th:href="@{/css/notice.css}" href="../../static/css/notice.css">
+</head>
+<body class="th-page">
+<div th:replace="~{layout/header :: header}"></div>
+
+<main class="nt-container">
+    <article class="nt-detail">
+        <span class="nt-badge"
+              th:classappend="|nt-badge--${#strings.toLowerCase(notice.category.name())}|"
+              th:text="${notice.category.label}">안내</span>
+        <h1 th:text="${notice.title}">공지 제목</h1>
+        <div class="nt-detail-meta">
+            <span>트래블비서 운영팀</span>
+            <span th:text="${#temporals.format(notice.createdAt, 'yyyy.MM.dd HH:mm')}">2026.12.17 10:00</span>
+            <span th:if="${notice.edited}" th:text="|수정 ${#temporals.format(notice.updatedAt, 'yyyy.MM.dd HH:mm')}|">수정됨</span>
+            <span th:text="|조회 ${notice.viewCount}|">조회 0</span>
+        </div>
+        <!-- th:text 로 출력 → HTML 태그가 그대로 글자로 보여서 안전 / 줄바꿈은 CSS(pre-line)로 유지 -->
+        <div class="nt-content" th:text="${notice.content}">공지 내용</div>
+    </article>
+
+    <div class="nt-detail-actions">
+        <a class="th-btn th-btn-outline" th:href="@{/notice}">목록으로</a>
+    </div>
+</main>
+</body>
+</html>

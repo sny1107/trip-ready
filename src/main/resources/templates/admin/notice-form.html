@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${noticeId == null} ? '관리자 - 공지 작성' : '관리자 - 공지 수정'">관리자 - 공지 작성</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
+    <link rel="stylesheet" th:href="@{/css/admin-custom.css}" href="../../static/css/admin-custom.css">
+    <link rel="stylesheet" th:href="@{/css/notice.css}" href="../../static/css/notice.css">
+</head>
+<body class="adm-body">
+<div th:replace="~{layout/header :: header}"></div>
+<div class="adm-container">
+    <div th:replace="~{admin/sidebar :: sidebar(${activeMenu})}"></div>
+
+    <main class="adm-main">
+        <div class="adm-page-head">
+            <h1 class="adm-page-title" th:text="${noticeId == null} ? '새 공지 작성' : '공지 수정'">새 공지 작성</h1>
+            <p class="adm-page-desc">줄바꿈은 그대로 사용자 화면에 표시됩니다. HTML 태그는 글자 그대로 보입니다.</p>
+        </div>
+
+        <form class="adm-box" th:object="${noticeForm}" method="post"
+              th:action="${noticeId == null} ? @{/admin/notices} : @{/admin/notices/{id}(id=${noticeId})}">
+            <div class="adm-grid-2">
+                <div class="adm-field">
+                    <label class="adm-label" for="category">분류</label>
+                    <select class="adm-input" id="category" th:field="*{category}">
+                        <option th:each="c : ${categories}" th:value="${c}" th:text="${c.label}">안내</option>
+                    </select>
+                    <p class="adm-field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></p>
+                </div>
+                <div class="adm-field">
+                    <span class="adm-label">상단 고정</span>
+                    <label class="adm-checkbox-label">
+                        <input type="checkbox" th:field="*{pinned}"> 사용자 목록 맨 위에 고정
+                    </label>
+                </div>
+            </div>
+
+            <div class="adm-field">
+                <label class="adm-label" for="title">제목</label>
+                <input class="adm-input" id="title" type="text" th:field="*{title}" maxlength="100"
+                       placeholder="예) 서비스 점검 안내">
+                <p class="adm-field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></p>
+            </div>
+
+            <div class="adm-field">
+                <label class="adm-label" for="content">내용</label>
+                <textarea class="adm-textarea adm-textarea--notice"
+                          id="content"
+                          th:field="*{content}"
+                          maxlength="5000"
+                          placeholder="공지사항 내용을 입력하세요."></textarea>
+                <p class="adm-help">최대 5000자</p>
+                <p class="adm-field-error" th:if="${#fields.hasErrors('content')}" th:errors="*{content}"></p>
+            </div>
+
+            <div class="adm-btn-row">
+                <a class="adm-btn adm-btn--secondary" th:href="@{/admin/notices}">취소</a>
+                <button class="adm-btn adm-btn--primary" type="submit"
+                        th:text="${noticeId == null} ? '등록' : '수정 저장'">등록</button>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

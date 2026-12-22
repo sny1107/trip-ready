@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공지사항 | 트래블비서</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}" href="../../static/css/common.css">
+    <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
+    <link rel="stylesheet" th:href="@{/css/notice.css}" href="../../static/css/notice.css">
+</head>
+<body class="th-page">
+<div th:replace="~{layout/header :: header}"></div>
+
+<main class="nt-container">
+    <div class="nt-head">
+        <div>
+            <h1>공지사항</h1>
+            <p>트래블비서의 새로운 소식과 이용 안내를 확인하세요.</p>
+        </div>
+        <form class="nt-search" th:action="@{/notice}" method="get" role="search">
+            <input class="th-input" type="search" name="keyword" th:value="${keyword}"
+                   placeholder="제목으로 검색" aria-label="공지사항 제목 검색">
+            <button class="th-btn" type="submit">검색</button>
+        </form>
+    </div>
+
+    <p class="th-alert th-alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+    <div class="nt-empty" th:if="${notices.isEmpty()}">
+        <span th:if="${keyword != ''}" th:text="|'${keyword}' 검색 결과가 없습니다.|"></span>
+        <span th:unless="${keyword != ''}">등록된 공지사항이 없습니다.</span>
+    </div>
+
+    <ul class="nt-list" th:unless="${notices.isEmpty()}">
+        <li class="nt-item" th:each="n : ${notices.content}" th:classappend="${n.pinned} ? 'is-pinned'">
+            <a th:href="@{/notice/{id}(id=${n.id})}">
+                <span class="nt-badge"
+                      th:classappend="|nt-badge--${#strings.toLowerCase(n.category.name())}|"
+                      th:text="${n.category.label}">안내</span>
+                <span class="nt-title">
+                    <span class="nt-pin" th:if="${n.pinned}">📌 고정</span><span th:text="${n.title}">제목</span>
+                </span>
+                <span class="nt-meta" th:text="${#temporals.format(n.createdAt, 'yyyy.MM.dd')}">2026.12.17</span>
+            </a>
+        </li>
+    </ul>
+
+    <nav class="nt-paging" th:if="${notices.totalPages > 1}" aria-label="페이지 이동">
+        <a th:if="${notices.hasPrevious()}" th:href="@{/notice(page=${notices.number - 1}, keyword=${keyword})}">이전</a>
+        <span th:unless="${notices.hasPrevious()}" class="is-disabled">이전</span>
+
+        <th:block th:each="i : ${#numbers.sequence(0, notices.totalPages - 1)}">
+            <span th:if="${i == notices.number}" class="is-current" th:text="${i + 1}" aria-current="page">1</span>
+            <a th:unless="${i == notices.number}" th:href="@{/notice(page=${i}, keyword=${keyword})}" th:text="${i + 1}">2</a>
+        </th:block>
+
+        <a th:if="${notices.hasNext()}" th:href="@{/notice(page=${notices.number + 1}, keyword=${keyword})}">다음</a>
+        <span th:unless="${notices.hasNext()}" class="is-disabled">다음</span>
+    </nav>
+</main>
+</body>
+</html>

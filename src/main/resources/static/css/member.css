@@ -1,0 +1,756 @@
+/* Load common.css first. */
+.th-auth{width:min(440px,calc(100% - 32px));margin:64px auto}.th-auth-wide{width:min(540px,calc(100% - 32px))}.th-auth .th-title,.th-auth .th-intro{text-align:center}.th-intro{color:var(--th-muted);margin:0 0 28px}.th-auth-links{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:20px;font-size:13px}.th-profile{display:flex;align-items:center;gap:20px;flex-wrap:wrap}.th-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;background:#eef2f7;border:1px solid var(--th-border)}.th-avatar-lg{width:112px;height:112px}.th-profile-upload{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:24px}.th-member-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}.th-side-nav{display:grid;gap:6px}.th-side-nav a{display:block;padding:10px 12px;border-radius:8px;color:var(--th-text);text-decoration:none}.th-side-nav a:hover,.th-side-nav a[aria-current=page]{background:#e8eefb;color:var(--th-primary);font-weight:650}.th-trip-card{border:1px solid var(--th-border);border-radius:10px;padding:18px;background:#fff}.th-trip-card h3{margin:0 0 8px}.th-checklist{list-style:none;padding:0;margin:0}.th-checklist li{padding:12px 0;border-bottom:1px solid #e8edf3}.th-checklist label{display:flex;align-items:center;gap:10px}.th-checklist input{accent-color:var(--th-primary);width:18px;height:18px}.th-checklist input:checked+span{text-decoration:line-through;color:var(--th-muted)}.th-danger-zone{border-color:#fecaca}.th-error-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#fee2e2;color:#991b1b;font-size:32px;font-weight:bold;margin:0 auto 18px}
+@media(max-width:720px){.th-member-layout{grid-template-columns:1fr}.th-auth{margin:28px auto}.th-side-nav{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}}
+
+
+/* =========================
+   회원가입 페이지 추가 스타일
+   ========================= */
+
+/* 프로필 사진 파일 선택창 */
+.th-file-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.th-profile-upload:focus-within label {
+    outline: 2px solid #a9bdf0;
+    outline-offset: 3px;
+}
+
+/* 프로필 사진 선택 버튼 */
+.th-profile-upload .th-btn {
+    font-size: 13px;
+    min-height: 36px;
+    padding: 8px 16px;
+}
+
+/* 중복 확인 성공 메시지 */
+.th-success-text {
+    color: #15803d;
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+/* 입력 오류 메시지 */
+.th-field .th-error-text {
+    margin: 6px 0 0;
+}
+
+/* 메시지가 없을 때 여백 제거 */
+#emailMsg:empty,
+#nicknameMsg:empty {
+    display: none;
+}
+
+/* 중복 확인 버튼 높이 */
+.th-input-row .th-btn {
+    min-height: 44px;
+    font-size: 13px;
+}
+
+/* 프로필 사진 */
+.th-profile-upload .th-avatar {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+
+/* =========================
+   로그인 오류 팝업
+   ========================= */
+
+.th-login-modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: calc(100% - 40px);
+    max-width: 380px;
+    padding: 32px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid #d5dae1;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.th-login-modal::backdrop {
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+}
+
+.th-login-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: #dc2626;
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.th-login-modal h2 {
+    margin: 0 0 14px;
+    color: #182230;
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.th-login-modal p {
+    margin: 0 0 24px;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.th-login-modal .th-btn {
+    width: 100%;
+    min-height: 44px;
+}
+
+/* =========================
+   마이페이지
+   ========================= */
+
+.th-my-container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    box-sizing: border-box;
+}
+
+.th-my-heading {
+    margin-bottom: 28px;
+}
+
+.th-my-heading h1 {
+    font-size: 28px;
+    color: #182230;
+    margin: 0 0 8px;
+}
+
+.th-my-heading p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* 전체 레이아웃 */
+.th-my-layout {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+/* 왼쪽 사이드바 */
+.th-my-sidebar {
+    background: #ffffff;
+    border: 1px solid #d5dae1;
+    border-radius: 12px;
+    padding: 20px 16px;
+    position: sticky;
+    top: 90px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.th-my-side-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+}
+
+.th-my-side-profile img {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 6px;
+}
+
+.th-my-side-profile strong {
+    font-size: 17px;
+    color: #182230;
+}
+
+.th-my-side-profile .th-muted {
+    font-size: 12px;
+}
+
+/* 사이드 메뉴 */
+.th-my-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.th-my-nav a,
+.th-my-logout {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #475569;
+    text-align: left;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.th-my-nav a:hover,
+.th-my-logout:hover {
+    background: #f1f5f9;
+}
+
+.th-my-nav a.active {
+    background: #e8eefb;
+    color: #1b378c;
+    font-weight: 700;
+}
+
+.th-my-nav .th-my-danger-link {
+    color: #dc2626;
+}
+
+.th-my-nav .th-my-danger-link:hover {
+    background: #fef2f2;
+}
+
+.th-my-nav form {
+    margin: 0;
+}
+
+/* 오른쪽 콘텐츠 */
+.th-my-content {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.th-my-section {
+    background: #ffffff;
+    border: 1px solid #d5dae1;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    scroll-margin-top: 90px;
+}
+
+.th-my-section h2 {
+    margin: 0 0 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 19px;
+    color: #182230;
+}
+
+.th-my-description {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0 0 24px;
+}
+
+/* 내 정보 카드 */
+.th-my-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.th-my-avatar {
+    width: 92px;
+    height: 92px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid #e2e8f0;
+}
+
+.th-my-profile-details {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.th-my-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.th-my-name strong {
+    font-size: 21px;
+    color: #182230;
+}
+
+.th-my-profile-details p {
+    margin: 8px 0;
+    font-size: 14px;
+    color: #475569;
+}
+
+.th-my-profile-details small {
+    font-size: 12px;
+    color: #64748b;
+}
+
+.th-my-role {
+    background: #e8eefb;
+    color: #1b378c;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* 프로필 수정 */
+.th-my-section .th-profile-upload {
+    padding: 16px 0 24px;
+}
+
+.th-my-section .th-field {
+    margin-bottom: 20px;
+}
+
+.th-my-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #475569;
+    font-size: 13px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.th-my-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: #1b378c;
+}
+
+/* 하단 버튼 영역 */
+.th-my-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.th-my-actions .th-btn {
+    min-width: 140px;
+}
+
+/* 회원 탈퇴 */
+.th-my-danger {
+    border-color: #f3c2c2;
+}
+
+.th-my-danger h2 {
+    color: #b91c1c;
+}
+
+.th-my-warning {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #b91c1c;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+}
+
+.th-my-danger-btn {
+    border: 1px solid #dc2626;
+    background: #ffffff;
+    color: #dc2626;
+    padding: 11px 22px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.th-my-danger-btn:hover {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 768px) {
+
+    .th-my-container {
+        padding: 24px 16px 50px;
+    }
+
+    .th-my-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .th-my-sidebar {
+        position: static;
+    }
+
+    .th-my-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .th-my-nav a,
+    .th-my-logout {
+        width: auto;
+        font-size: 13px;
+    }
+
+    .th-my-nav .th-divider {
+        display: none;
+    }
+
+    .th-my-section {
+        padding: 20px;
+    }
+
+    .th-my-profile-card {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .th-my-avatar {
+        width: 70px;
+        height: 70px;
+    }
+
+    .th-my-profile-card > .th-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .th-my-actions .th-btn,
+    .th-my-danger-btn {
+        width: 100%;
+    }
+}
+
+
+/* =========================
+   회원 탈퇴 확인 팝업
+   ========================= */
+
+.th-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.th-modal-actions button {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.th-modal-danger-btn {
+    background: #dc2626;
+    color: #ffffff;
+    border: 1px solid #dc2626;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: inherit;
+    transition: background 0.2s;
+}
+
+.th-modal-danger-btn:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+.th-withdraw-modal .th-login-modal-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* 회원 탈퇴 완료 팝업용 */
+.th-modal-success-icon {
+    background: #e8eefb;
+    color: #1b378c;
+}
+/* ========================================
+   회원가입 5:5 레이아웃
+======================================== */
+
+.signup-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: 100%;
+    min-height: calc(100vh - 64px);
+    margin: 0;
+    background: #ffffff;
+    align-items: start;
+}
+
+/* 왼쪽 여행 이미지 영역 */
+
+.signup-visual {
+    position: sticky;
+    top: 64px;
+    min-height: calc(100vh - 64px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    box-sizing: border-box;
+    border-right: 1px solid #e2e8f0;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.signup-copy {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.signup-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: #1b378c;
+}
+
+.signup-copy h2 {
+    font-size: clamp(28px, 3vw, 44px);
+    line-height: 1.4;
+    letter-spacing: -2px;
+    color: #172536;
+    margin: 16px 0;
+}
+
+.signup-copy h2 span {
+    color: #1b378c;
+}
+
+.signup-copy p {
+    font-size: 14px;
+    color: #64748b;
+}
+
+/* 여행 이미지 카드 */
+
+.signup-slider {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    height: clamp(280px, 43vh, 420px);
+    perspective: 1000px;
+}
+
+.signup-slide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 48%;
+    height: 90%;
+    object-fit: cover;
+    border-radius: 24px;
+    border: 5px solid #ffffff;
+    box-sizing: border-box;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+
+    opacity: 0;
+    z-index: 0;
+
+    transform: translate(-50%, -50%) scale(0.65);
+
+    transition:
+        transform 0.55s ease,
+        opacity 0.55s ease;
+}
+
+.signup-slide.is-center {
+    opacity: 1;
+    z-index: 3;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.signup-slide.is-left {
+    opacity: 1;
+    z-index: 1;
+    transform:
+        translate(-105%, -50%)
+        rotate(-13deg)
+        scale(0.82);
+}
+
+.signup-slide.is-right {
+    opacity: 1;
+    z-index: 1;
+    transform:
+        translate(5%, -50%)
+        rotate(13deg)
+        scale(0.82);
+}
+
+/* 슬라이드 하단 표시 */
+
+.signup-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.signup-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 20px;
+    background: #d4dce6;
+    transition: all 0.3s ease;
+}
+
+.signup-dots span.active {
+    width: 24px;
+    background: #1b378c;
+}
+
+.signup-slide-toggle {
+    margin-top: 16px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* 오른쪽 회원가입 영역 */
+
+.signup-layout .signup-form-panel {
+    width: 100%;
+    max-width: 580px;
+    margin: 40px auto;
+    padding: 32px 40px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: #ffffff;
+}
+
+/* 태블릿 및 모바일 반응형 */
+
+@media (max-width: 900px) {
+
+    .signup-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .signup-visual {
+        display: none;
+    }
+
+    .signup-layout .signup-form-panel {
+        max-width: 580px;
+        margin: 24px auto;
+        padding: 24px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .signup-layout .signup-form-panel {
+        margin: 0 auto;
+        padding: 20px 16px;
+    }
+}
+
+/* 움직임 최소화 설정 대응 */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .signup-slide,
+    .signup-dots span {
+        transition: none;
+    }
+}
+/* 회원가입 슬라이드 레이아웃 개선 */
+.signup-copy h2 {
+    font-size: clamp(20px, 2.5vw, 36px);
+    white-space: nowrap;
+}
+
+.signup-copy {
+    margin-bottom: 10px;
+}
+
+.signup-slider {
+    margin-top: 0;
+    position: relative;
+    top: -25px;
+}
+
+/* 회원가입 본인 확인 정보 가로 배치 */
+.signup-identity .th-field {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 12px;
+    margin-bottom: 10px;
+}
+
+.signup-identity .th-label {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.signup-identity .th-input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.signup-identity .radio-row {
+    margin-top: 0;
+}
+
+.signup-identity .th-error-text,
+.signup-identity .th-muted {
+    grid-column: 2;
+}
+
+.signup-identity .th-error-text:empty {
+    display: none;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 480px) {
+    .signup-identity .th-field {
+        grid-template-columns: 90px minmax(0, 1fr);
+        gap: 4px 8px;
+    }
+
+    .signup-identity .th-label {
+        font-size: 12px;
+    }
+}

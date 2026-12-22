@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title>관리자 - 서비스 국가 및 지역 추가</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
+    <link rel="stylesheet" th:href="@{/css/admin-custom.css}" href="../../static/css/admin-custom.css">
+</head>
+<body class="adm-body">
+<div th:replace="~{layout/header :: header}"></div>
+
+<div class="adm-container">
+    <div th:replace="~{admin/sidebar :: sidebar(${activeMenu})}"></div>
+
+    <main class="adm-main">
+        <div class="adm-page-head">
+            <h1 class="adm-page-title">서비스 국가 및 지역 추가</h1>
+            <p class="adm-page-desc">직접 입력해야 하는 마스터 정보만 작성하면, 비자·여행경보·환율·취항 노선 여부는 저장 시 외부 API를 통해 자동으로 채워집니다.</p>
+        </div>
+
+        <!-- ================================================================
+             1. 신규 서비스 국가 추가
+             ================================================================ -->
+        <section class="adm-box">
+            <div class="adm-box-head">
+                <h2 class="adm-box-title">1. 신규 서비스 국가 추가</h2>
+            </div>
+
+            <!-- API 자동 연동 항목 (작성 불가 표시) -->
+            <div class="adm-subbox adm-subbox--readonly">
+                <div class="adm-subbox-head">
+                    <span class="adm-tag adm-tag--lock">API 자동 수집 · 작성 불가</span>
+                    <span class="adm-subbox-note">아래 항목은 관리자가 직접 작성할 수 없으며, 국가 등록 시 외부 API에서 자동 수집됩니다.</span>
+                </div>
+                <div class="adm-grid-3">
+                    <div class="adm-field">
+                        <label class="adm-label">외교부 비자 규정 (무비자 일수·요약)</label>
+                        <input type="text" class="adm-input" value="저장 시 외교부 입국허가요건 API 자동 반영" readonly disabled>
+                    </div>
+                    <div class="adm-field">
+                        <label class="adm-label">외교부 여행경보 단계 및 지역</label>
+                        <input type="text" class="adm-input" value="저장 시 외교부 여행경보 API 자동 반영" readonly disabled>
+                    </div>
+                    <div class="adm-field">
+                        <label class="adm-label">원화 환율 시세 (krw_per_unit)</label>
+                        <input type="text" class="adm-input" value="저장 시 Open ER 환율 API 자동 반영" readonly disabled>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 관리자 직접 입력 항목 (작성 가능) -->
+            <form id="createCountryForm" class="adm-subbox">
+                <div class="adm-subbox-head">
+                    <span class="adm-tag adm-tag--edit">직접 입력 · 작성 가능</span>
+                    <span class="adm-subbox-note">DB 마스터에 직접 저장되는 항목입니다. (* 표시는 필수)</span>
+                </div>
+
+                <div class="adm-grid-3">
+                    <div class="adm-field">
+                        <label for="addCountryCode" class="adm-label">국가 코드 (ISO 2자리) *</label>
+                        <input id="addCountryCode" type="text" class="adm-input" maxlength="2" placeholder="예: MY" required>
+                    </div>
+                    <div class="adm-field">
+                        <label for="addCountryName" class="adm-label">한글 국가명 *</label>
+                        <input id="addCountryName" type="text" class="adm-input" placeholder="예: 말레이시아" required>
+                    </div>
+                    <div class="adm-field">
+                        <label for="addCountryEngName" class="adm-label">영문 국가명</label>
+                        <input id="addCountryEngName" type="text" class="adm-input" placeholder="예: Malaysia">
+                    </div>
+
+                    <div class="adm-field">
+                        <label for="addCurrencyCode" class="adm-label">통화 코드 (3자리)</label>
+                        <input id="addCurrencyCode" type="text" class="adm-input" maxlength="3" placeholder="예: MYR">
+                    </div>
+                    <div class="adm-field">
+                        <label for="addCurrencyName" class="adm-label">통화명</label>
+                        <input id="addCurrencyName" type="text" class="adm-input" placeholder="예: 말레이시아 링깃">
+                    </div>
+                    <div class="adm-field">
+                        <label for="addCurrencyBaseUnit" class="adm-label">환율 기준 단위</label>
+                        <select id="addCurrencyBaseUnit" class="adm-input">
+                            <option value="1" selected>1 단위 기준 (USD, EUR, MYR 등)</option>
+                            <option value="100">100 단위 기준 (JPY, VND, IDR 등)</option>
+                        </select>
+                    </div>
+
+                    <div class="adm-field">
+                        <label for="addLanguage" class="adm-label">공용어</label>
+                        <input id="addLanguage" type="text" class="adm-input" placeholder="예: 말레이어, 영어">
+                    </div>
+                    <div class="adm-field">
+                        <label for="addTimeDiffHours" class="adm-label">한국 대비 시차 (시간, 정수)</label>
+                        <input id="addTimeDiffHours" type="number" class="adm-input" placeholder="예: -1 (시차 없으면 0)">
+                    </div>
+                    <div class="adm-field">
+                        <label for="addVoltage" class="adm-label">전압 및 플러그</label>
+                        <input id="addVoltage" type="text" class="adm-input" placeholder="예: 240V, 50Hz (3구 멀티어댑터 필요)">
+                    </div>
+
+                    <div class="adm-field adm-span-2">
+                        <label for="addEmbassyContact" class="adm-label">주재국 대한민국 대사관 연락처</label>
+                        <input id="addEmbassyContact" type="text" class="adm-input" placeholder="예: 주말레이시아 대한민국 대사관: +60-3-4251-2336">
+                    </div>
+                    <div class="adm-field">
+                        <label for="addPassportMonths" class="adm-label">권장 여권 잔여 유효기간 (개월)</label>
+                        <input id="addPassportMonths" type="number" class="adm-input" value="6" min="1" max="24">
+                    </div>
+                </div>
+
+                <div class="adm-field">
+                    <label for="addEntryRequirements" class="adm-label">필수 입국 서류 및 체크 안내</label>
+                    <textarea id="addEntryRequirements" class="adm-textarea" rows="2"
+                              placeholder="예: 말레이시아 디지털 입국카드(MDAC) 입국 3일 전 온라인 등록 필수"></textarea>
+                </div>
+
+                <div class="adm-divider"></div>
+                <p class="adm-section-caption">현지 통신 안내 설정 (선택 입력 · 비워두면 기본 안내 문구 사용)</p>
+
+                <div class="adm-grid-3">
+                    <div class="adm-field">
+                        <label for="addEsimDailyPrice" class="adm-label">eSIM 1일 예상 단가 (원)</label>
+                        <input id="addEsimDailyPrice" type="number" class="adm-input" placeholder="예: 1400" min="0">
+                    </div>
+                    <div class="adm-field adm-checkbox-wrap">
+                        <label class="adm-checkbox-label">
+                            <input id="addInternetRestricted" type="checkbox">
+                            현지 인터넷 규제 국가 여부 (중국 등)
+                        </label>
+                    </div>
+                    <div class="adm-field">
+                        <label for="addTelecomTip" class="adm-label">통신 팁</label>
+                        <input id="addTelecomTip" type="text" class="adm-input" placeholder="예: 공항 및 도심 쇼핑몰 무료 Wi-Fi 양호">
+                    </div>
+
+                    <div class="adm-field">
+                        <label for="addRoamingSummary" class="adm-label">통신사 로밍 요약</label>
+                        <input id="addRoamingSummary" type="text" class="adm-input" placeholder="비워두면 기본 문구 적용">
+                    </div>
+                    <div class="adm-field">
+                        <label for="addUsimSummary" class="adm-label">현지 유심 요약</label>
+                        <input id="addUsimSummary" type="text" class="adm-input" placeholder="비워두면 기본 문구 적용">
+                    </div>
+                    <div class="adm-field">
+                        <label for="addWifiSummary" class="adm-label">포켓 와이파이 요약</label>
+                        <input id="addWifiSummary" type="text" class="adm-input" placeholder="비워두면 기본 문구 적용">
+                    </div>
+                </div>
+
+                <div id="createCountryMsg" class="adm-msg" hidden></div>
+
+                <div class="adm-btn-row">
+                    <button type="submit" id="createCountryBtn" class="adm-btn adm-btn--primary">
+                        신규 국가 등록 및 API 자동 동기화
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ================================================================
+             2. 신규 서비스 지역(도시) 추가
+             ================================================================ -->
+        <section class="adm-box">
+            <div class="adm-box-head">
+                <h2 class="adm-box-title">2. 신규 서비스 지역(도시) 추가</h2>
+            </div>
+
+            <!-- API 자동 연동 항목 (작성 불가 표시) -->
+            <div class="adm-subbox adm-subbox--readonly">
+                <div class="adm-subbox-head">
+                    <span class="adm-tag adm-tag--lock">API 자동 수집 · 작성 불가</span>
+                    <span class="adm-subbox-note">국내 공항별 실제 운항 확인 여부(is_operating)와 확인 시각은 저장 시 인천·한국공항공사 API로 자동 판별됩니다.</span>
+                </div>
+            </div>
+
+            <!-- 관리자 직접 입력 항목 (작성 가능) -->
+            <form id="createCityForm" class="adm-subbox">
+                <div class="adm-subbox-head">
+                    <span class="adm-tag adm-tag--edit">직접 입력 · 작성 가능</span>
+                    <span class="adm-subbox-note">소속 국가를 선택하고 도시·대표 공항·평균 비행시간을 입력합니다. (* 표시는 필수)</span>
+                </div>
+
+                <div class="adm-grid-2">
+                    <div class="adm-field">
+                        <label for="addCityCountrySelect" class="adm-label">소속 국가 선택 *</label>
+                        <select id="addCityCountrySelect" class="adm-input" required>
+                            <option value="">국가 불러오는 중...</option>
+                        </select>
+                    </div>
+                    <div class="adm-field">
+                        <label for="addCityName" class="adm-label">한글 도시명 *</label>
+                        <input id="addCityName" type="text" class="adm-input" placeholder="예: 쿠알라룸푸르" required>
+                    </div>
+
+                    <div class="adm-field">
+                        <label for="addMainAirportCode" class="adm-label">대표 도착 공항 IATA 코드 (3자리) *</label>
+                        <input id="addMainAirportCode" type="text" class="adm-input" maxlength="3" placeholder="예: KUL" required>
+                    </div>
+                    <div class="adm-field">
+                        <label for="addMainAirportName" class="adm-label">대표 도착 공항명 *</label>
+                        <input id="addMainAirportName" type="text" class="adm-input" placeholder="예: 쿠알라룸푸르 국제공항" required>
+                    </div>
+
+                    <div class="adm-field">
+                        <label for="addConsulateContact" class="adm-label">관할 총영사관 연락처 (선택)</label>
+                        <input id="addConsulateContact" type="text" class="adm-input" placeholder="비워두면 소속 국가 대사관 연락처 사용">
+                    </div>
+                    <div class="adm-field">
+                        <label for="addCityTags" class="adm-label">도시 특성 태그 (선택)</label>
+                        <input id="addCityTags" type="text" class="adm-input" placeholder="예: 야경,쇼핑,미식">
+                    </div>
+                </div>
+
+                <div class="adm-divider"></div>
+                <p class="adm-section-caption">국내 출발 공항별 평균 비행시간(분) 초기 입력 (선택 · 공항 API 미제공 항목)</p>
+
+                <div class="adm-grid-3">
+                    <div class="adm-field">
+                        <label class="adm-label">인천 (ICN) 비행시간(분)</label>
+                        <input type="number" class="adm-input add-route-min" data-dep="ICN" min="1" placeholder="예: 390">
+                    </div>
+                    <div class="adm-field">
+                        <label class="adm-label">김포 (GMP) 비행시간(분)</label>
+                        <input type="number" class="adm-input add-route-min" data-dep="GMP" min="1" placeholder="미입력 시 생략">
+                    </div>
+                    <div class="adm-field">
+                        <label class="adm-label">김해 (PUS) 비행시간(분)</label>
+                        <input type="number" class="adm-input add-route-min" data-dep="PUS" min="1" placeholder="예: 370">
+                    </div>
+                    <div class="adm-field">
+                        <label class="adm-label">청주 (CJJ) 비행시간(분)</label>
+                        <input type="number" class="adm-input add-route-min" data-dep="CJJ" min="1" placeholder="미입력 시 생략">
+                    </div>
+                    <div class="adm-field">
+                        <label class="adm-label">대구 (TAE) 비행시간(분)</label>
+                        <input type="number" class="adm-input add-route-min" data-dep="TAE" min="1" placeholder="미입력 시 생략">
+                    </div>
+                    <div class="adm-field">
+                        <label class="adm-label">제주 (CJU) 비행시간(분)</label>
+                        <input type="number" class="adm-input add-route-min" data-dep="CJU" min="1" placeholder="미입력 시 생략">
+                    </div>
+                </div>
+
+                <div id="createCityMsg" class="adm-msg" hidden></div>
+
+                <div class="adm-btn-row">
+                    <button type="submit" id="createCityBtn" class="adm-btn adm-btn--primary">
+                        신규 지역(도시) 등록 및 공항 노선 동기화
+                    </button>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+
+<script th:src="@{/js/admin-travel-add.js}" src="../../static/js/admin-travel-add.js"></script>
+</body>
+</html>

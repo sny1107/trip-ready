@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/header.css}">
+    <link rel="stylesheet" th:href="@{/css/member.css}">
+
+    <title>로그인 | 트래블비서</title>
+
+    <!-- 최신 기능(비밀번호 보기, 로그인 유지, 아이디/비번 찾기, 소셜 로그인)용 스타일
+         나중에 member.css로 옮겨도 돼요 -->
+    <style>
+        /* 로그인 페이지 여백 최소화 */
+    .th-auth.login-layout {
+        margin: 0 auto;
+        padding: 20px 16px;
+        max-width: 520px;
+        min-height: calc(100dvh - 60px);
+        box-sizing: border-box;
+
+     display: flex;
+     align-items: center;
+     justify-content: center;
+}
+
+        .login-layout .th-card {
+            width: 100%;
+            max-width: 480px;
+            padding: 30px 36px;
+            margin: 0;
+            box-sizing: border-box;
+         }
+        .login-layout .th-title {
+            margin: 0 0 6px;
+            font-size: 26px;
+        }
+
+        .login-layout .th-intro {
+            margin: 0 0 18px;
+            font-size: 14px;
+        }
+
+        .login-layout .th-field {
+            margin-bottom: 12px;
+        }
+
+        .login-layout .th-label {
+            margin-bottom: 5px;
+        }
+
+        .login-layout .th-input {
+            height: 42px;
+            box-sizing: border-box;
+        }
+
+        /* 비밀번호 보기 */
+        .pw-wrap {
+            position: relative;
+        }
+
+        .pw-wrap .th-input {
+            padding-right: 40px;
+            width: 100%;
+        }
+
+        .pw-toggle {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            width: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 로그인 상태 유지 */
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 8px 0 10px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .remember input {
+            width: auto;
+        }
+
+        .login-layout form .th-btn-block {
+            min-height: 42px;
+            padding: 10px;
+            margin-top: 0;
+        }
+
+        /* 아이디 / 비밀번호 찾기 */
+        .find-links {
+            text-align: center;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+
+        .find-links a {
+            color: #555;
+        }
+
+        /* 간편 로그인 구분선 */
+        .social-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #999;
+            margin: 16px 0 12px;
+            font-size: 12px;
+        }
+
+        .social-divider::before,
+        .social-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        /* 소셜 로그인 가로 배치 */
+        .social {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .social a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 0;
+            margin: 0;
+            text-decoration: none;
+            color: #555;
+            font-size: 11px;
+            font-weight: 500;
+            background: transparent;
+        }
+
+        /* 원형 아이콘 */
+        .social-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            box-sizing: border-box;
+            transition: transform 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .social-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .social a:hover .social-icon {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+        }
+
+        .social .kakao .social-icon {
+            background: #fee500;
+        }
+
+        .social .naver .social-icon {
+            background: #03c75a;
+        }
+
+        .social .google .social-icon {
+            background: #fff;
+            border: 1px solid #ddd;
+        }
+
+        .social-note {
+            color: #888;
+            font-size: 11px;
+            line-height: 1.5;
+            text-align: center;
+            margin: 10px 0 0;
+            word-break: keep-all;
+        }
+
+        /* 하단 여백 축소 */
+        .login-layout .th-divider {
+            margin: 14px 0;
+        }
+
+        .login-layout .th-auth-links {
+            margin: 8px 0 0;
+            font-size: 13px;
+        }
+
+        .th-alert-error {
+            color: #d33;
+        }
+
+        /* 모바일 반응형 */
+        @media (max-width: 600px) {
+            .th-auth.login-layout {
+                padding: 12px;
+            }
+
+            .login-layout .th-card {
+                padding: 20px;
+            }
+
+            .social {
+                gap: 20px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .social-icon {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="th-page">
+
+<header th:replace="~{layout/header :: header}"></header>
+
+<main class="th-auth login-layout">
+    <section class="th-card">
+
+        <h1 class="th-title">로그인</h1>
+        <p class="th-intro">당신의 여행 준비를 함께합니다.</p>
+
+        <!-- 회원가입 성공 메시지 -->
+        <p class="th-alert th-alert-success" th:if="${signupSuccess}">
+            회원가입이 완료되었습니다. 로그인해 주세요.
+        </p>
+
+        <!-- [dev] 비밀번호 재설정 완료 메시지 -->
+        <p class="th-alert th-alert-success" th:if="${passwordReset}">
+            비밀번호가 변경되었습니다. 새 비밀번호로 로그인해 주세요.
+        </p>
+
+        <!-- 소셜 로그인 에러 메시지 -->
+        <p class="th-alert th-alert-error"
+           th:if="${param.social_error != null and param.social_error[0] == 'email_taken'}">
+            이미 같은 이메일로 가입된 계정이 있어요. 처음 가입한 방법으로 로그인해 주세요.
+        </p>
+        <p class="th-alert th-alert-error"
+           th:if="${param.social_error != null and param.social_error[0] != 'email_taken'}">
+            소셜 로그인에 실패했어요. 잠시 후 다시 시도해 주세요.
+        </p>
+
+        <!-- 로그인 폼 -->
+        <form th:action="@{/login}" method="post">
+
+            <div class="th-field">
+                <label class="th-label" for="email">이메일</label>
+                <input class="th-input" type="email" id="email" name="email"
+                       placeholder="이메일을 입력해 주세요."
+                       autocomplete="email" required autofocus>
+            </div>
+
+            <div class="th-field">
+                <label class="th-label" for="password">비밀번호</label>
+                <div class="pw-wrap">
+                    <input class="th-input" type="password" id="password" name="password"
+                           placeholder="비밀번호를 입력해 주세요."
+                           autocomplete="current-password" required>
+                    <button type="button" class="pw-toggle" data-target="password"
+                            aria-label="비밀번호 보기">👁</button>
+                </div>
+            </div>
+
+            <!-- 로그인 유지 (name="remember-me"는 꼭 유지) -->
+            <label class="remember">
+                <input type="checkbox" name="remember-me"> 로그인 상태 유지
+            </label>
+
+            <button class="th-btn th-btn-block" type="submit">로그인</button>
+        </form>
+
+        <!-- [dev] 아이디 / 비밀번호 찾기 -->
+        <p class="find-links">
+            <a th:href="@{/find-id}">아이디 찾기</a> | <a th:href="@{/find-password}">비밀번호 찾기</a>
+        </p>
+
+        <!-- 소셜 로그인 -->
+        <!-- 소셜 로그인 -->
+        <p class="social-divider">간편 로그인</p>
+
+        <div class="social">
+
+            <!-- 카카오 -->
+            <a class="kakao"
+               th:href="@{/oauth2/authorization/kakao}"
+               aria-label="카카오로 로그인">
+
+        <span class="social-icon">
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
+                <path fill="#191919"
+                      d="M12 3C5.9 3 1 6.8 1 11.5
+                         c0 3 2 5.6 5 7.1
+                         l-1 4 5-3
+                         c.7.1 1.3.2 2 .2
+                         6.1 0 11-3.8 11-8.3
+                         S18.1 3 12 3z"/>
+            </svg>
+        </span>
+
+                <span>카카오</span>
+            </a>
+
+            <!-- 네이버 -->
+            <a class="naver"
+               th:href="@{/oauth2/authorization/naver}"
+               aria-label="네이버로 로그인">
+
+        <span class="social-icon">
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
+                <path fill="#ffffff"
+                      d="M3 3h6l6 9V3h6v18h-6
+                         l-6-9v9H3z"/>
+            </svg>
+        </span>
+
+                <span>네이버</span>
+            </a>
+
+            <!-- 구글 -->
+            <a class="google"
+               th:href="@{/oauth2/authorization/google}"
+               aria-label="구글로 로그인">
+
+        <span class="social-icon">
+            <svg viewBox="0 0 48 48"
+                 aria-hidden="true">
+
+                <path fill="#4285F4"
+                      d="M44 24c0-1.5-.1-3-.4-4.5H24v8h11.2
+                         a10 10 0 0 1-4.2 6.3l6.8 5.3
+                         C41.8 35.4 44 30 44 24z"/>
+
+                <path fill="#34A853"
+                      d="M24 44c5.5 0 10.2-1.8 13.8-4.9
+                         L31 33.8c-1.9 1.3-4.3 2-7 2
+                         -5.3 0-9.8-3.6-11.4-8.4
+                         l-7 5.4A20 20 0 0 0 24 44z"/>
+
+                <path fill="#FBBC05"
+                      d="M12.6 27.4a12 12 0 0 1 0-6.8
+                         l-7-5.4a20 20 0 0 0 0 17.6z"/>
+
+                <path fill="#EA4335"
+                      d="M24 12.2c3 0 5.7 1 7.8 3.1
+                         l6-6A20 20 0 0 0 5.6 15.2
+                         l7 5.4C14.2 15.8 18.7 12.2 24 12.2z"/>
+
+            </svg>
+        </span>
+
+                <span>구글</span>
+            </a>
+
+        </div>
+        <p class="social-note">소셜 계정으로 처음 시작하면 이용약관과 <br>
+            개인정보 수집·이용에 동의한 것으로 봅니다.</p>
+
+        <hr class="th-divider">
+
+        <div class="th-auth-links">
+            <span class="th-muted">아직 회원이 아니신가요?</span>
+            <a class="th-link" th:href="@{/signup}">회원가입</a>
+        </div>
+
+        <div class="th-auth-links">
+            <a class="th-link" th:href="@{/}">메인 페이지로 돌아가기</a>
+        </div>
+
+    </section>
+</main>
+
+<!-- 로그인 오류 팝업 (YeaHong) -->
+<dialog id="loginErrorModal" class="th-login-modal"
+        aria-labelledby="loginErrorTitle" th:if="${param.error}">
+    <div class="th-login-modal-icon">!</div>
+    <h2 id="loginErrorTitle">로그인 실패</h2>
+    <p>이메일 또는 비밀번호가 올바르지 않습니다.<br>다시 확인해 주세요.</p>
+    <button type="button" class="th-btn th-btn-block" onclick="closeLoginError()">확인</button>
+</dialog>
+
+<script>
+    // 로그인 오류 팝업 (YeaHong)
+    const loginErrorModal = document.getElementById('loginErrorModal');
+
+    if (loginErrorModal) {
+        loginErrorModal.showModal();
+        loginErrorModal.addEventListener('cancel', (e) => {
+            e.preventDefault();
+            closeLoginError();
+        });
+    }
+
+    function closeLoginError() {
+        loginErrorModal.close();
+        const url = new URL(window.location.href);
+        url.searchParams.delete('error');
+        window.history.replaceState({}, '', url);
+        document.getElementById('email').focus();
+    }
+
+    // 비밀번호 보기 👁
+    document.querySelectorAll('.pw-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            const visible = input.type === 'text';
+            input.type = visible ? 'password' : 'text';
+            btn.textContent = visible ? '👁' : '🙈';
+            btn.setAttribute('aria-label', visible ? '비밀번호 보기' : '비밀번호 숨기기');
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -35,3 +35,10 @@ out/
 
 ### VS Code ###
 .vscode/
+
+### Secret Config ###
+application-secret.properties
+application-secret.yml
+
+### 업로드 파일 (프로필 사진 등) ###
+uploads/

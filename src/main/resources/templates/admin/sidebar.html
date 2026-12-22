@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar(activeMenu)" class="adm-sidebar" aria-label="관리자 대시보드 메뉴">
+    <div class="adm-sidebar-header">
+        <strong class="adm-sidebar-title">관리자 대시보드</strong>
+        <span class="adm-sidebar-sub">ADMIN MENU</span>
+    </div>
+
+    <nav class="adm-menu-list">
+        <a th:href="@{/admin/members}"
+           th:classappend="${activeMenu == 'members'} ? ' is-active' : ''"
+           class="adm-menu-btn">
+            회원 관리
+        </a>
+
+        <a th:href="@{/admin/notices}"
+           th:classappend="${activeMenu == 'notices'} ? ' is-active' : ''"
+           class="adm-menu-btn">
+            공지사항 관리
+        </a>
+
+        <a th:href="@{/admin/accounts}"
+           th:classappend="${activeMenu == 'accounts'} ? ' is-active' : ''"
+           class="adm-menu-btn">
+            관리자 계정 관리
+        </a>
+
+        <hr class="adm-menu-sep">
+
+        <a th:href="@{/admin/travel/add}"
+           th:classappend="${activeMenu == 'travel-add'} ? ' is-active' : ''"
+           class="adm-menu-btn">
+            서비스 국가 및 지역 추가
+        </a>
+
+        <a th:href="@{/admin/travel/manage}"
+           th:classappend="${activeMenu == 'travel-manage'} ? ' is-active' : ''"
+           class="adm-menu-btn">
+            서비스 지역 정보 조회 및 수정
+        </a>
+    </nav>
+</aside>
+</body>
+</html>

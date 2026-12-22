@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>관리자 - 관리자 계정 관리</title>
+    <link rel="stylesheet" th:href="@{/css/header.css}" href="../../static/css/header.css">
+    <link rel="stylesheet" th:href="@{/css/admin-custom.css}" href="../../static/css/admin-custom.css">
+    <link rel="stylesheet" th:href="@{/css/admin-member.css}" href="../../static/css/admin-member.css">
+</head>
+<body class="adm-body">
+<div th:replace="~{layout/header :: header}"></div>
+<div class="adm-container">
+    <div th:replace="~{admin/sidebar :: sidebar(${activeMenu})}"></div>
+
+    <main class="adm-main am-main">
+        <header class="am-page-head">
+            <h1 class="am-title">관리자 계정 관리</h1>
+            <p class="am-desc">회원에게 관리자 권한을 부여하거나 회수할 수 있습니다. 변경된 권한은 해당 회원이 다시 로그인하면 적용됩니다.</p>
+        </header>
+
+        <p th:if="${message}" class="am-alert am-alert--ok" th:text="${message}"></p>
+        <p th:if="${error}" class="am-alert am-alert--error" th:text="${error}"></p>
+
+        <!-- 1. 현재 관리자 -->
+        <section class="am-section">
+            <h2 class="am-section-title">현재 관리자 <small th:text="|${#lists.size(admins)}명|">0명</small></h2>
+            <div class="am-table-wrap">
+                <table class="am-table">
+                    <thead>
+                    <tr>
+                        <th>관리자</th>
+                        <th>가입 방법</th>
+                        <th>가입일</th>
+                        <th class="am-col-actions">관리</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${admins}">
+                        <td>
+                            <div class="am-user">
+                                <img class="am-avatar" th:src="@{${a.profileImage()}}" alt="" loading="lazy">
+                                <div>
+                                    <strong th:text="${a.nickname()}">닉네임</strong>
+                                    <span class="am-sub" th:text="${a.email()}">email</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="am-badge" th:text="${a.social()} ? ${a.provider().name()} : '이메일'">이메일</span>
+                        </td>
+                        <td th:text="${#temporals.format(a.createdAt(), 'yyyy-MM-dd')}">2026-12-17</td>
+                        <td class="am-col-actions">
+                            <span th:if="${a.id() == loginUserId}" class="am-muted">본인 계정</span>
+                            <form th:unless="${a.id() == loginUserId}" method="post"
+                                  th:action="@{/admin/accounts/{id}/revoke(id=${a.id()})}"
+                                  th:data-confirm="|${a.nickname()} 님의 관리자 권한을 회수할까요?|">
+                                <button type="submit" class="am-btn am-btn--danger"
+                                        th:disabled="${#lists.size(admins) <= 1}">권한 회수</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="am-help">※ 본인 계정과 마지막 남은 관리자의 권한은 회수할 수 없습니다.</p>
+        </section>
+
+        <!-- 2. 관리자 권한 부여 -->
+        <section class="am-section">
+            <h2 class="am-section-title">관리자 권한 부여 <small>일반 회원 중에서 선택</small></h2>
+
+            <!-- 검색 (GET 이라 CSRF 토큰 필요 없음) -->
+            <form class="am-search" th:action="@{/admin/accounts}" method="get">
+                <input type="search" name="q" th:value="${q}" placeholder="이메일 또는 닉네임으로 검색">
+                <button type="submit" class="am-btn am-btn--primary">검색</button>
+            </form>
+
+            <div class="am-table-wrap">
+                <table class="am-table">
+                    <thead>
+                    <tr>
+                        <th>회원</th>
+                        <th>가입 방법</th>
+                        <th>상태</th>
+                        <th class="am-col-actions">관리</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${users}" th:classappend="${!u.enabled()} ? 'is-suspended'">
+                        <td>
+                            <div class="am-user">
+                                <img class="am-avatar" th:src="@{${u.profileImage()}}" alt="" loading="lazy">
+                                <div>
+                                    <strong th:text="${u.nickname()}">닉네임</strong>
+                                    <span class="am-sub" th:text="${u.email()}">email</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="am-badge" th:text="${u.social()} ? ${u.provider().name()} : '이메일'">이메일</span>
+                        </td>
+                        <td>
+                            <span th:if="${u.enabled()}" class="am-badge am-badge--active">정상</span>
+                            <span th:unless="${u.enabled()}" class="am-badge am-badge--suspended">제재 중</span>
+                        </td>
+                        <td class="am-col-actions">
+                            <form method="post"
+                                  th:action="@{/admin/accounts/{id}/grant(id=${u.id()})}"
+                                  th:data-confirm="|${u.nickname()} 님에게 관리자 권한을 부여할까요?|">
+                                <button type="submit" class="am-btn am-btn--primary"
+                                        th:disabled="${!u.enabled()}"
+                                        th:title="${!u.enabled()} ? '제재 중인 회원은 권한을 받을 수 없습니다'">권한 부여</button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(users)}">
+                        <td colspan="4" class="am-empty"
+                            th:text="${q != ''} ? '검색 결과가 없습니다.' : '일반 회원이 없습니다.'">일반 회원이 없습니다.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    document.querySelectorAll('form[data-confirm]').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (!confirm(form.dataset.confirm)) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
+</body>
+</html>
