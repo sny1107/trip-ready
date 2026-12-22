@@ -49,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function escapeHtml(value) {
         if (value === null || value === undefined) return '';
         return String(value)
+            .replace(/\s*(?:\\r\\n|\\n|\\r|\r\n|\n|\r)+\s*/g, ' / ')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
@@ -139,8 +140,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            // 한글 가나다순(ㄱㄴㄷㄹ) 정렬
+            const sortedCountries = [...countries].sort((a, b) =>
+                (a.countryName || '').localeCompare(b.countryName || '', 'ko')
+            );
+
             countrySelect.innerHTML = '<option value="">방문 국가 선택</option>';
-            countries.forEach((country) => {
+            sortedCountries.forEach((country) => {
                 const option = document.createElement('option');
                 option.value = country.countryCode;
                 const flag = countryCodeToFlag(country.countryCode);
@@ -435,6 +441,34 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             pill.textContent = `📡 ${days}일 일정 추천: 통신사 로밍 (한국 번호 유지)`;
         }
+    }
+
+    // 체류 기간 직접 클릭 포커스 & 우측 위/아래 증감 버튼 (1~365일)
+    const stayInputBox = stayDaysInput ? stayDaysInput.closest('.stay-input-box') : null;
+    const stayDaysUpBtn = document.getElementById('stayDaysUpBtn');
+    const stayDaysDownBtn = document.getElementById('stayDaysDownBtn');
+
+    function stepStayDays(delta) {
+        if (!stayDaysInput) return;
+        const min = parseInt(stayDaysInput.min, 10) || 1;
+        const max = parseInt(stayDaysInput.max, 10) || 365;
+        const current = parseInt(stayDaysInput.value, 10) || 4;
+        const next = Math.min(max, Math.max(min, current + delta));
+        stayDaysInput.value = String(next);
+    }
+
+    if (stayInputBox && stayDaysInput) {
+        stayInputBox.addEventListener('click', (e) => {
+            if (!e.target.closest('.stay-stepper') && e.target !== stayDaysInput) {
+                stayDaysInput.focus();
+            }
+        });
+    }
+    if (stayDaysUpBtn) {
+        stayDaysUpBtn.addEventListener('click', () => stepStayDays(1));
+    }
+    if (stayDaysDownBtn) {
+        stayDaysDownBtn.addEventListener('click', () => stepStayDays(-1));
     }
 
     // 이벤트 연결
