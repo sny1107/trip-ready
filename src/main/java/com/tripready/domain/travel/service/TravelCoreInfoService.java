@@ -22,7 +22,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.Collator;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -46,12 +49,17 @@ public class TravelCoreInfoService {
     private final JdbcTemplate jdbcTemplate;
 
     /**
-     * DB에 등록된 전체 국가 목록 조회 (방문 국가 드롭다운용)
+     * DB에 등록된 전체 국가 목록 조회 (방문 국가 드롭다운용 - 한글 가나다순 정렬)
      */
     public List<CountryOptionResponse> getAllCountries() {
+        Collator koreanCollator = Collator.getInstance(Locale.KOREAN);
         return countryRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
                 .stream()
                 .map(CountryOptionResponse::from)
+                .sorted(Comparator.comparing(
+                        c -> c.countryName() != null ? c.countryName() : "",
+                        koreanCollator
+                ))
                 .toList();
     }
 
@@ -92,8 +100,10 @@ public class TravelCoreInfoService {
             throw new IllegalArgumentException("선택한 국가와 도시 정보가 일치하지 않습니다.");
         }
 
-        // 1~2. 비자 여부 및 필수 입국 서류
-        VisaEntryCardResponse visaEntry = visaEntryService.getVisaAndEntryInfo(country.getCountryCode(), stayDays);
+        // 1~2. 비자 여부 및 필수 입국 서류 (외교부 API 원본의 리터럴 \n 문자열 정제)
+        VisaEntryCardResponse visaEntry = sanitizeVisaEntry(
+                visaEntryService.getVisaAndEntryInfo(country.getCountryCode(), stayDays)
+        );
 
         // 3. 환율 및 통화 정보 (트랜잭션 rollback-only 방지를 위해 Repository에서 직접 Optional 조회)
         ExchangeRateResponse exchangeRate = findExchangeRateSafely(country.getCurrencyCode());
@@ -139,22 +149,52 @@ public class TravelCoreInfoService {
 
     private TravelAlertCardResponse applyCityConsulateIfPresent(TravelAlertCardResponse alert, City city) {
         String consulate = city.getConsulateContact();
-        if (consulate == null || consulate.isBlank()) {
-            return alert;
-        }
+        String resolvedEmbassy = (consulate != null && !consulate.isBlank())
+                ? consulate
+                : alert.embassyContact();
+
         return new TravelAlertCardResponse(
                 alert.countryCode(),
                 alert.countryName(),
                 alert.safe(),
-                alert.alertBadgeText(),
-                alert.alertHeadline(),
-                alert.alertLevel(),
-                alert.alertRemark(),
-                consulate,
+                sanitizeApiText(alert.alertBadgeText()),
+                sanitizeApiText(alert.alertHeadline()),
+                sanitizeApiText(alert.alertLevel()),
+                sanitizeApiText(alert.alertRemark()),
+                sanitizeApiText(resolvedEmbassy),
                 alert.consularCallCenter(),
                 alert.dangMapUrl(),
                 alert.updatedAt()
         );
+    }
+
+    private VisaEntryCardResponse sanitizeVisaEntry(VisaEntryCardResponse v) {
+        return new VisaEntryCardResponse(
+                v.countryCode(),
+                v.countryName(),
+                v.stayDays(),
+                v.visaRequired(),
+                sanitizeApiText(v.visaBadgeText()),
+                sanitizeApiText(v.passportBadgeText()),
+                sanitizeApiText(v.visaHeadline()),
+                sanitizeApiText(v.visaDetail()),
+                sanitizeApiText(v.entryHeadline()),
+                sanitizeApiText(v.entryDetail()),
+                v.updatedAt()
+        );
+    }
+
+    /**
+     * 외교부 API 등에서 섞여 들어오는 리터럴 "\n", "\r\n" 및 줄바꿈 문자를 깔끔한 구분자(" / ")로 정제
+     */
+    private String sanitizeApiText(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return raw;
+        }
+        return raw
+                .replaceAll("\\s*(?:\\\\r\\\\n|\\\\n|\\\\r|\\r\\n|\\n|\\r)+\\s*", " / ")
+                .replaceAll("\\s{2,}", " ")
+                .trim();
     }
 
     private LocalBasicInfoResponse buildLocalBasicInfo(Country country) {
