@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.security.web.csrf.CsrfToken;
 
 /** 회원가입·로그인 화면 */
 @Controller
@@ -76,10 +77,14 @@ public class MemberController {
     }
 
     @GetMapping("/login")
-    public String loginForm(Authentication auth) {
+    public String loginForm(Authentication auth, CsrfToken csrfToken) {   // ⭐ CsrfToken 파라미터 추가
         if (isLoggedIn(auth)) {
             return "redirect:/";
         }
+        // 로그인 화면은 폼 앞에 슬라이더 HTML이 길어서, 폼을 그릴 때쯤엔 응답이 이미 전송된 상태가 됨
+        // → 그때 세션(CSRF 토큰)을 만들려고 하면 에러가 나서 화면이 중간에 끊김
+        // → 화면을 그리기 전에 토큰을 미리 만들어 둔다
+        csrfToken.getToken();                                              // ⭐ 추가
         return "member/login";
     }
 
