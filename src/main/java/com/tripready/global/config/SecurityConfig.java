@@ -23,7 +23,7 @@ import java.nio.charset.StandardCharsets;
  * 로그인·권한 설정.
  * - 로그인 필요: /mypage/**, 북마크·체크리스트 API, 여행 정보 조회 API(/api/travel/info, alert, visa), AI 브리핑 API(/api/briefing), 공지사항(/notice)
  *   (메인 화면과 국가·도시 목록 API 는 로그인 없이 사용 가능)
- * - 관리자만: /admin/**
+ * - 관리자만: /admin/**, /api/admin/**, /api/mofa/** (외교부 데이터 수동 동기화)
  * - 나머지(메인, 국가·도시 목록 등)는 누구나 접근
  * 새로 보호할 주소가 생기면 아래 목록에 추가해 주세요.
  */
@@ -43,7 +43,8 @@ public class SecurityConfig {
             throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/admin/**", "/api/admin/**").hasRole("ADMIN")
+                        // 관리자 전용 (외교부 데이터 수동 동기화 포함: 외부 API 호출 + DB 변경)
+                        .requestMatchers("/admin/**", "/api/admin/**", "/api/mofa/**").hasRole("ADMIN")
                         .requestMatchers("/mypage/**", "/api/bookmarks/**", "/api/checklists/**").authenticated()
                         // 메인 화면의 [여행 정보 조회] 결과는 로그인한 사람만
                         .requestMatchers("/api/travel/info", "/api/travel/alert", "/api/travel/visa").authenticated()
